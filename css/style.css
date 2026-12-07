@@ -1,0 +1,214 @@
+/* Dating 108 — стили. Цвета взяты из логотипа; меняются в одном месте — :root */
+:root {
+  --ink: #2B1518;          /* основной текст (тёмно-бордовый из кольца логотипа) */
+  --ink-soft: #6E5257;     /* второстепенный текст */
+  --accent: #BE3A66;       /* мягкий малиновый — кнопки, выбранное (было #A8184A) */
+  --accent-dark: #A42D55;
+  --rose: #F06078;         /* розовый — акценты, цитаты */
+  --rose-tint: #FDECEF;    /* светлый фон выбранного */
+  --bg: #FBF6F7;           /* фон страницы */
+  --card: #FFFFFF;
+  --line: #EADDE0;
+  --error: #C62828;
+  --radius: 16px;
+  --tap: 56px;             /* высота крупных кнопок */
+  color-scheme: light;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Шапка */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px;
+  max-width: 560px; width: 100%; margin: 0 auto;
+}
+.brand { display: flex; align-items: flex-end; gap: 3px; }
+.brand-logo { width: 72px; height: 72px; display: block; }
+/* Название: узкий тонкий шрифт, базовая линия букв — по нижней точке логотипа */
+.brand-name {
+  font-family: "Oswald", "Arial Narrow", sans-serif; font-weight: 300;
+  font-size: 28px; line-height: 1; letter-spacing: .5px; white-space: nowrap;
+  margin-bottom: calc(11.75px - 0.12em); /* 6.75px — прозрачное поле внизу логотипа, +5px выше по просьбе владельца */
+}
+.lang-switch { display: flex; gap: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.lang-btn {
+  border: 0; background: transparent; color: var(--ink-soft);
+  font: inherit; font-size: 13px; font-weight: 600;
+  min-width: 40px; height: 32px; border-radius: 999px; cursor: pointer;
+}
+.lang-btn.active { background: var(--accent); color: #fff; }
+
+/* Прогресс */
+.progress { max-width: 560px; width: 100%; margin: 0 auto; padding: 4px 16px 0; }
+.progress-bar { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; }
+.progress-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--rose), var(--accent)); border-radius: 999px; transition: width .3s ease; }
+.progress-label { font-size: 13px; color: var(--ink-soft); margin-top: 6px; }
+
+/* Экран */
+.screen { flex: 1; max-width: 560px; width: 100%; margin: 0 auto; padding: 16px 16px 24px; }
+.screen-title { font-size: 28px; line-height: 1.2; margin: 8px 0 16px; font-weight: 700; }
+.counter { font-size: 14px; color: var(--accent); font-weight: 600; margin: 0 0 8px; }
+
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 20px; margin-bottom: 16px;
+}
+.card h2 { font-size: 21px; margin: 0 0 12px; line-height: 1.3; }
+.card p { margin: 0 0 12px; }
+.card p:last-child { margin-bottom: 0; }
+
+/* Важное — абзацы, отмеченные в языковых файлах «!! » */
+.card p.important {
+  background: var(--rose-tint); border-left: 4px solid var(--accent);
+  border-radius: 10px; padding: 12px 14px; color: var(--ink); font-weight: 500;
+}
+
+.quote {
+  border-left: 3px solid var(--rose);
+  padding: 4px 0 4px 14px; margin: 16px 0 0;
+  font-style: italic; color: var(--ink-soft);
+}
+.quote cite { display: block; font-style: normal; font-size: 14px; margin-top: 6px; }
+
+/* Экран «Ваши данные» */
+.consent .lead { font-weight: 600; }
+.consent h3 { font-size: 16px; margin: 18px 0 6px; color: var(--accent); }
+.bullets { margin: 0 0 8px; padding-left: 20px; }
+.bullets li { margin-bottom: 4px; }
+.note { font-size: 14px; color: var(--ink-soft); }
+.consent .link-btn { margin-top: 16px; }
+
+/* Галочка — крупная, нажимается вся строка */
+.check {
+  display: flex; gap: 14px; align-items: flex-start;
+  background: var(--card); border: 2px solid var(--line); border-radius: var(--radius);
+  padding: 16px; margin-bottom: 16px; cursor: pointer; user-select: none;
+}
+.check input { position: absolute; opacity: 0; pointer-events: none; }
+.check .box {
+  flex: 0 0 26px; height: 26px; border-radius: 8px; border: 2px solid var(--ink-soft);
+  display: grid; place-items: center; margin-top: 1px; background: #fff;
+}
+.check.checked { border-color: var(--accent); background: var(--rose-tint); }
+.check.checked .box { background: var(--accent); border-color: var(--accent); }
+.check.checked .box::after { content: ""; width: 7px; height: 13px; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg) translate(-1px, -1px); }
+.check:focus-within { outline: 3px solid var(--rose); outline-offset: 2px; }
+
+/* Кнопки */
+.actions { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.btn {
+  height: var(--tap); border-radius: var(--radius); border: 0;
+  font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; width: 100%;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-dark); }
+.btn-primary:disabled { background: var(--line); color: var(--ink-soft); cursor: not-allowed; }
+.btn-ghost { background: transparent; color: var(--ink-soft); font-weight: 600; font-size: 16px; height: 48px; }
+.hint { text-align: center; font-size: 14px; color: var(--ink-soft); margin: 0; min-height: 21px; }
+
+.link-btn { background: none; border: 0; color: var(--accent); font: inherit; font-weight: 600; padding: 0; cursor: pointer; text-decoration: underline; }
+
+/* Поля */
+.field-label { display: block; font-weight: 600; margin-bottom: 8px; }
+.input, .select {
+  width: 100%; height: var(--tap); border: 2px solid var(--line); border-radius: var(--radius);
+  padding: 0 16px; font: inherit; font-size: 19px; background: #fff; color: var(--ink);
+}
+.input:focus, .select:focus { outline: none; border-color: var(--accent); }
+.input.invalid, .select.invalid { border-color: var(--error); }
+.field-hint { font-size: 14px; color: var(--ink-soft); margin: 8px 0 0; }
+.error { color: var(--error); font-size: 15px; font-weight: 600; margin: 8px 0 0; min-height: 22px; }
+
+.date-row { display: grid; grid-template-columns: 1fr 1.6fr 1.2fr; gap: 8px; }
+.date-row label { font-size: 13px; color: var(--ink-soft); display: block; margin-bottom: 4px; }
+.select { padding: 0 10px; font-size: 17px; appearance: none; -webkit-appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink-soft) 50%), linear-gradient(135deg, var(--ink-soft) 50%, transparent 50%);
+  background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+
+.age-result {
+  display: flex; gap: 12px; align-items: center; justify-content: center;
+  background: var(--rose-tint); border-radius: var(--radius); padding: 14px; margin-top: 14px;
+  font-size: 18px; font-weight: 700; color: var(--accent);
+}
+.privacy { font-size: 14px; color: var(--ink-soft); margin: 12px 0 0; text-align: center; }
+
+/* Варианты выбора */
+.option {
+  display: block; width: 100%; text-align: left;
+  background: var(--card); border: 2px solid var(--line); border-radius: var(--radius);
+  padding: 18px; margin-bottom: 12px; cursor: pointer; font: inherit; color: inherit;
+}
+.option h3 { margin: 0 0 6px; font-size: 19px; display: flex; gap: 10px; align-items: center; }
+.option p { margin: 0; color: var(--ink-soft); }
+.option .radio { flex: 0 0 22px; height: 22px; border-radius: 50%; border: 2px solid var(--ink-soft); display: inline-block; }
+.option.selected { border-color: var(--accent); background: var(--rose-tint); }
+.option.selected .radio { border: 7px solid var(--accent); }
+/* Дополнительное направление — та же гамма, но мягче: пунктир и розовый вместо малинового */
+.option { position: relative; }
+.option.extra { border: 2px dashed var(--rose); background: #FFF8F9; }
+.option.extra .radio { border: 7px solid var(--rose); }
+.badge {
+  position: absolute; top: -11px; right: 14px;
+  font-size: 12px; font-weight: 700; line-height: 1; padding: 5px 10px; border-radius: 999px;
+}
+.badge-main { background: var(--accent); color: #fff; }
+.badge-extra { background: #fff; color: var(--accent); border: 1.5px solid var(--rose); }
+.make-main { display: block; margin: -4px 0 14px auto; font-size: 14px; }
+
+/* Выбор роли в «Союзе покровительства и заботы» */
+.role-box { margin-top: -4px; border-color: var(--rose); }
+.role-box h3 { margin: 0 0 12px; font-size: 16px; color: var(--accent); }
+.role-opt {
+  display: flex; gap: 12px; align-items: center; width: 100%; text-align: left;
+  background: #fff; border: 2px solid var(--line); border-radius: 12px;
+  padding: 14px; margin-top: 8px; font: inherit; color: inherit; cursor: pointer; min-height: 52px;
+}
+.role-opt .radio { flex: 0 0 22px; height: 22px; border-radius: 50%; border: 2px solid var(--ink-soft); }
+.role-opt.selected { border-color: var(--accent); background: var(--rose-tint); }
+.role-opt.selected .radio { border: 7px solid var(--accent); }
+
+/* Итог */
+.summary { list-style: none; padding: 0; margin: 0; }
+.summary li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.summary li:last-child { border-bottom: 0; }
+.summary span:first-child { color: var(--ink-soft); }
+.summary span:last-child { font-weight: 700; text-align: right; }
+.done-logo { display: block; width: 96px; height: 96px; margin: 16px auto 8px; }
+.center { text-align: center; }
+
+.footer { text-align: center; font-size: 12px; color: var(--ink-soft); padding: 16px; }
+
+/* Компьютер: чуть больше воздуха */
+@media (min-width: 720px) {
+  .screen { padding-top: 32px; }
+  .screen-title { font-size: 34px; }
+  .card { padding: 28px; }
+}
+
+/* Выбор пола — две крупные кнопки рядом */
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+.seg-btn {
+  height: var(--tap); border: 2px solid var(--line); border-radius: var(--radius); background: #fff;
+  font: inherit; font-size: 17px; font-weight: 600; color: var(--ink); cursor: pointer;
+}
+.seg-btn.selected { border-color: var(--accent); background: var(--rose-tint); color: var(--accent); }
+
+/* Счётчик «навстречу вам» */
+.match { background: var(--rose-tint); border-radius: var(--radius); padding: 16px; margin: 8px 0 16px; text-align: center; }
+.match p { margin: 0; }
+.match-num { font-size: 20px; font-weight: 700; color: var(--accent); line-height: 1.35; }
+.match-loading { color: var(--ink-soft); font-size: 15px; }

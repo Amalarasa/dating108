@@ -1,0 +1,444 @@
+/**
+ * Dating 108 — анкета (первый этап: правила, имя, дата рождения, направление)
+ * Прогресс сохраняется в браузере после каждого действия.
+ */
+(function () {
+  const cfg = window.D108_CONFIG;
+  const I = window.D108_I18N;
+  const t = I.t, th = I.th;
+
+  const RULES_COUNT = 5;
+  // Варианты направления знакомства; тексты — intent.opt.<id>.title / .desc в языковых файлах
+  const INTENTS = ['free', 'allies', 'parity', 'care', 'family'];
+  const STEPS =['rules', 'consent', 'name', 'birth', 'intent']; // шаги с прогрессом; 'done' — итог
+
+  // ---------- Состояние ----------
+  const blank = () => ({ step: 'rules', rule: 0, rulesChecked: [],
+    consentData: false, consentAge: false, consentAt: '',
+    name: '', nameAccepted: false, gender: '', birth: { d: '', m: '', y: '' }, intent: '', intent2: '', careRole: '' });
+  let state = load();
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(cfg.storageKey);
+      if (raw) return Object.assign(blank(), JSON.parse(raw));
+    } catch (e) { /* нет хранилища или повреждённые данные */ }
+    return blank();
+  }
+  function save() {
+    try { localStorage.setItem(cfg.storageKey, JSON.stringify(state)); } catch (e) { /* ignore */ }
+  }
+  function go(step) { state.step = step; save(); render(); window.scrollTo(0, 0); }
+
+  // ---------- Помощники ----------
+  const $ = sel => document.querySelector(sel);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const quote = (qKey, aKey) => I.has(qKey) && t(qKey)
+    ? `<blockquote class="quote">${th(qKey)}<cite>${th(aKey)}</cite></blockquote>` : '';
+  // Абзац текста. Строка, начинающаяся с «!! », — важное: выводится выделенным блоком.
+  const para = key => {
+    if (!I.has(key) || !t(key)) return '';
+    const s = th(key);
+    return s.startsWith('!! ') ? `<p class="important">${s.slice(3)}</p>` : `<p>${s}</p>`;
+  };
+  const check = (id, key, on) => `
+    <label class="check ${on ? 'checked' : ''}" for="${id}">
+      <input type="checkbox" id="${id}" ${on ? 'checked' : ''}>
+      <span class="box" aria-hidden="true"></span>
+      <span>${th(key)}</span>
+    </label>`;
+
+  // ---------- Шапка, прогресс, подвал ----------
+  function renderChrome() {
+    document.title = t('app.title');
+    $('#footer').textContent = t('footer');
+
+    const sw = $('#lang-switch');
+    sw.setAttribute('aria-label', t('lang.label'));
+    sw.innerHTML = I.available().map(p =>
+      `<button class="lang-btn ${p.code === I.current ? 'active' : ''}" data-lang="${p.code}" title="${esc(p.name)}">${esc(p.short || p.code.toUpperCase())}</button>`
+    ).join('');
+    sw.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { I.set(b.dataset.lang); render(); });
+
+    const idx = STEPS.indexOf(state.step);
+    const prog = $('#progress');
+    if (idx === -1) { prog.hidden = true; return; }
+    prog.hidden = false;
+    let fraction = idx / STEPS.length;
+    if (state.step === 'rules') fraction = (state.rule / RULES_COUNT) / STEPS.length;
+    $('#progress-fill').style.width = Math.max(4, Math.round(fraction * 100)) + '%';
+    $('#progress-label').textContent = t('progress.step', { n: idx + 1, total: STEPS.length, label: t('step.' + state.step) });
+  }
+
+  // ---------- Экран 1: правила (по одному на экран) ----------
+  function renderRules(app) {
+    const i = state.rule, n = i + 1;
+    const on = !!state.rulesChecked[i];
+    app.innerHTML = `
+      <h1 class="screen-title">${th('rules.title')}</h1>
+      <p class="counter">${t('rules.counter', { n, total: RULES_COUNT })}</p>
+      <article class="card">
+        <h2>${th('card.' + n + '.title')}</h2>
+        ${para('card.' + n + '.p1')}${para('card.' + n + '.p2')}${para('card.' + n + '.p3')}
+        ${quote('card.' + n + '.quote', 'card.' + n + '.author')}
+      </article>
+      ${check('rule-check', 'card.' + n + '.check', on)}
+      <div class="actions">
+        <button class="btn btn-primary" id="next" ${on ? '' : 'disabled'}>${t('nav.next')}</button>
+        <p class="hint">${on ? '' : t('rules.hint')}</p>
+        ${i > 0 ? `<button class="btn btn-ghost" id="back">${t('nav.back')}</button>` : ''}
+      </div>`;
+
+    $('#rule-check').onchange = e => { state.rulesChecked[i] = e.target.checked; save(); renderRules(app); renderChrome(); };
+    $('#next').onclick = () => {
+      if (i < RULES_COUNT - 1) { state.rule = i + 1; save(); render(); window.scrollTo(0, 0); }
+      else go('consent');
+    };
+    const back = $('#back'); if (back) back.onclick = () => { state.rule = i - 1; save(); render(); };
+  }
+
+  // ---------- Экран 2: согласие на обработку данных ----------
+  let policyOpen = false;
+  function renderConsent(app) {
+    const ok = state.consentData && state.consentAge;
+    const items = [1, 2, 3, 4].map(i => `<li>${th('consent.what.' + i)}</li>`).join('');
+    const section = (k) => `<h3>${th('consent.' + k + '.title')}</h3><p>${th('consent.' + k)}</p>`;
+    app.innerHTML = `
+      <h1 class="screen-title">${th('consent.title')}</h1>
+      <article class="card consent">
+        <p class="lead">${th('consent.lead')}</p>
+        <h3>${th('consent.what.title')}</h3>
+        <ul class="bullets">${items}</ul>
+        <p class="note">${th('consent.what.note')}</p>
+        ${section('why')}${section('where')}${section('rights')}
+        <button class="link-btn" id="policy-toggle" aria-expanded="${policyOpen}">${t('consent.policy.link')}</button>
+        <p class="note" id="policy-stub" ${policyOpen ? '' : 'hidden'}>${th('consent.policy.stub')}</p>
+      </article>
+      ${check('consent-data', 'consent.check.data', state.consentData)}
+      ${check('consent-age', 'consent.check.age', state.consentAge)}
+      <div class="actions">
+        <button class="btn btn-primary" id="next" ${ok ? '' : 'disabled'}>${t('nav.next')}</button>
+        <p class="hint">${ok ? '' : t('consent.btn.hint')}</p>
+        <button class="btn btn-ghost" id="back">${t('nav.back')}</button>
+      </div>`;
+
+    const keep = () => { const y = window.scrollY; renderConsent(app); window.scrollTo(0, y); };
+    $('#consent-data').onchange = e => { state.consentData = e.target.checked; save(); keep(); };
+    $('#consent-age').onchange = e => { state.consentAge = e.target.checked; save(); keep(); };
+    $('#policy-toggle').onclick = () => { policyOpen = !policyOpen; keep(); };
+    $('#next').onclick = () => {
+      if (!(state.consentData && state.consentAge)) return;
+      state.consentAt = new Date().toISOString(); // когда дано согласие — понадобится для учёта согласий на сервере
+      go('name');
+    };
+    $('#back').onclick = () => { state.rule = RULES_COUNT - 1; go('rules'); };
+  }
+
+  // ---------- Экран 3: имя ----------
+  function normalizeName(v) { return v.replace(/\s+/g, ' ').trim(); }
+  function nameError(v) {
+    const s = normalizeName(v);
+    if (!s) return 'name.err.empty';
+    if (!/^[\p{L} ]+$/u.test(s)) return 'name.err.chars';
+    const words = s.split(' ');
+    if (words.length > 2) return 'name.err.words';
+    if (s.replace(/ /g, '').length < 2) return 'name.err.short';
+    if (s.length > 40) return 'name.err.long';
+    const capOk = w => w[0] === w[0].toLocaleUpperCase() && w[0] !== w[0].toLocaleLowerCase();
+    if (!words.every(capOk)) return 'name.err.capital';
+    return '';
+  }
+
+  let nameExpanded = false;
+  function renderName(app) {
+    app.innerHTML = `
+      <h1 class="screen-title">${th('name.title')}</h1>
+      <article class="card">
+        <h2>${th('name.block.title')}</h2>
+        ${para('name.p1')}${para('name.p2')}
+        <div id="name-more" ${nameExpanded ? '' : 'hidden'}>
+          ${para('name.p3')}${para('name.p4')}${para('name.p5')}${para('name.p6')}
+        </div>
+        <button class="link-btn" id="name-toggle">${t(nameExpanded ? 'name.collapse' : 'name.expand')}</button>
+        ${quote('name.quote', 'name.author')}
+      </article>
+      ${check('name-check', 'name.check', state.nameAccepted)}
+      <div class="card">
+        <label class="field-label" for="name-input">${t('name.field')}</label>
+        <input class="input" id="name-input" type="text" autocomplete="given-name" autocapitalize="words" maxlength="60" value="${esc(state.name)}">
+        <p class="error" id="name-error" role="alert"></p>
+        <p class="field-hint">${th('name.field.hint')}</p>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" id="next">${t('nav.next')}</button>
+        <p class="hint" id="name-hint"></p>
+        <button class="btn btn-ghost" id="back">${t('nav.back')}</button>
+      </div>`;
+
+    const input = $('#name-input');
+    let touched = !!state.name;
+    const update = () => {
+      const err = nameError(input.value);
+      const ok = !err && state.nameAccepted;
+      $('#next').disabled = !ok;
+      $('#name-error').textContent = (touched && err) ? t(err) : '';
+      input.classList.toggle('invalid', touched && !!err);
+      $('#name-hint').textContent = (ok || (touched && err && state.nameAccepted)) ? '' : t('name.btn.hint');
+    };
+    input.oninput = () => { state.name = input.value; save(); update(); };
+    input.onblur = () => { touched = true; update(); };
+    $('#name-check').onchange = e => {
+      state.nameAccepted = e.target.checked; save();
+      e.target.closest('.check').classList.toggle('checked', e.target.checked); update();
+    };
+    $('#name-toggle').onclick = () => { nameExpanded = !nameExpanded; renderName(app); };
+    $('#next').onclick = () => {
+      touched = true;
+      if (nameError(input.value) || !state.nameAccepted) { update(); return; }
+      state.name = normalizeName(input.value); go('birth');
+    };
+    $('#back').onclick = () => go('consent');
+    update();
+  }
+
+  // ---------- Экран 3: дата рождения ----------
+  function ageOn(d, m, y, now) {
+    let age = now.getFullYear() - y;
+    if (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) age--;
+    return age;
+  }
+  function zodiac(d, m) {
+    // для каждого месяца: [день начала нового знака, новый знак, знак до этого дня]
+    const starts = { 1: [20, 'aquarius', 'capricorn'], 2: [19, 'pisces', 'aquarius'], 3: [21, 'aries', 'pisces'],
+      4: [20, 'taurus', 'aries'], 5: [21, 'gemini', 'taurus'], 6: [21, 'cancer', 'gemini'], 7: [23, 'leo', 'cancer'],
+      8: [23, 'virgo', 'leo'], 9: [23, 'libra', 'virgo'], 10: [23, 'scorpio', 'libra'], 11: [22, 'sagittarius', 'scorpio'],
+      12: [22, 'capricorn', 'sagittarius'] };
+    const s = starts[m];
+    return d >= s[0] ? s[1] : s[2];
+  }
+  function birthCheck(b) {
+    if (!b.d || !b.m || !b.y) return { err: '', ready: false };
+    const d = +b.d, m = +b.m, y = +b.y;
+    const dt = new Date(y, m - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return { err: 'birth.err.invalid', ready: true };
+    const age = ageOn(d, m, y, new Date());
+    if (age < cfg.minAge) return { err: 'birth.err.young', ready: true };
+    if (age > cfg.maxAge) return { err: 'birth.err.old', ready: true };
+    return { err: '', ready: true, age, sign: zodiac(d, m) };
+  }
+
+  function birthOk() { const r = birthCheck(state.birth); return r.ready && !r.err && !!state.gender; }
+
+  function renderBirth(app) {
+    const nowY = new Date().getFullYear();
+    const b = state.birth;
+    const opt = (val, label, sel) => `<option value="${val}" ${String(sel) === String(val) ? 'selected' : ''}>${label}</option>`;
+    let days = opt('', '—', b.d); for (let i = 1; i <= 31; i++) days += opt(i, i, b.d);
+    let months = opt('', '—', b.m); for (let i = 1; i <= 12; i++) months += opt(i, t('birth.m' + i), b.m);
+    let years = opt('', '—', b.y); for (let y = nowY - cfg.minAge; y >= nowY - cfg.maxAge; y--) years += opt(y, y, b.y);
+    const named = !!state.name;
+
+    app.innerHTML = `
+      <h1 class="screen-title">${th('birth.title')}</h1>
+      <article class="card">
+        <h2>${named ? t('birth.block.title.named', { name: esc(state.name) }) : th('birth.block.title')}</h2>
+        ${para('birth.p1')}${para('birth.p2')}
+        ${quote('birth.quote', 'birth.author')}
+      </article>
+      <div class="card">
+        <p class="field-label" id="gender-label">${t('birth.gender.label')}</p>
+        <div class="seg" role="radiogroup" aria-labelledby="gender-label">
+          ${['m', 'f'].map(g => `<button class="seg-btn ${state.gender === g ? 'selected' : ''}" data-gender="${g}" role="radio" aria-checked="${state.gender === g}">${t('birth.gender.' + g)}</button>`).join('')}
+        </div>
+        <div class="date-row">
+          <div><label for="bd">${t('birth.day')}</label><select class="select" id="bd">${days}</select></div>
+          <div><label for="bm">${t('birth.month')}</label><select class="select" id="bm">${months}</select></div>
+          <div><label for="by">${t('birth.year')}</label><select class="select" id="by">${years}</select></div>
+        </div>
+        <p class="error" id="birth-error" role="alert"></p>
+        <div id="age-result"></div>
+        <p class="privacy">${named ? t('birth.privacy.named', { name: esc(state.name) }) : t('birth.privacy.anon')}</p>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" id="next" disabled>${t('nav.next')}</button>
+        <p class="hint" id="birth-hint"></p>
+        <button class="btn btn-ghost" id="back">${t('nav.back')}</button>
+      </div>`;
+
+    const update = () => {
+      const r = birthCheck(state.birth);
+      $('#birth-error').textContent = r.err ? t(r.err) : '';
+      ['#bd', '#bm', '#by'].forEach(s => $(s).classList.toggle('invalid', !!r.err));
+      $('#age-result').innerHTML = (r.ready && !r.err)
+        ? `<div class="age-result"><span>${t('birth.age.prefix')} ${esc(I.ageText(r.age))}</span><span>·</span><span>${t('birth.zodiac.' + r.sign)}</span></div>` : '';
+      const ok = r.ready && !r.err && !!state.gender;
+      $('#next').disabled = !ok;
+      $('#birth-hint').textContent = (ok || r.err) ? '' : t('birth.btn.hint');
+    };
+    const bind = (sel, k) => { $(sel).onchange = e => { state.birth[k] = e.target.value; save(); update(); }; };
+    bind('#bd', 'd'); bind('#bm', 'm'); bind('#by', 'y');
+    app.querySelectorAll('[data-gender]').forEach(b => b.onclick = () => {
+      state.gender = b.dataset.gender; save(); I.setGender(state.gender);
+      app.querySelectorAll('[data-gender]').forEach(x => {
+        const on = x.dataset.gender === state.gender;
+        x.classList.toggle('selected', on); x.setAttribute('aria-checked', on);
+      });
+      update();
+    });
+    $('#next').onclick = () => { if (birthOk()) go('intent'); };
+    $('#back').onclick = () => go('name');
+    update();
+  }
+
+  // ---------- Экран 5: направление ----------
+  // Максимум 2 направления: основное (state.intent) + дополнительное (state.intent2).
+  // «Союз покровительства и заботы» требует выбора роли (state.careRole: 'give' | 'receive').
+  const needsRole = () => state.intent === 'care' || state.intent2 === 'care';
+  const intentOk = () => !!state.intent && (!needsRole() || !!state.careRole);
+
+  function pickIntent(id) {
+    if (state.intent === id) {            // снять основное — дополнительное становится основным
+      state.intent = state.intent2 || ''; state.intent2 = '';
+    } else if (state.intent2 === id) {    // снять дополнительное
+      state.intent2 = '';
+    } else if (!state.intent) {
+      state.intent = id;
+    } else {                              // второе нажатие — дополнительное (заменяет прежнее)
+      state.intent2 = id;
+    }
+    if (!needsRole()) state.careRole = '';
+  }
+
+  function renderIntent(app) {
+    const roleBox = () => `
+      <div class="card role-box">
+        <h3>${th('intent.care.title')}</h3>
+        ${['give', 'receive'].map(r => `
+          <button class="role-opt ${state.careRole === r ? 'selected' : ''}" data-role="${r}" aria-pressed="${state.careRole === r}">
+            <span class="radio" aria-hidden="true"></span>${th('intent.care.' + r)}
+          </button>`).join('')}
+      </div>`;
+    const card = id => {
+      const main = state.intent === id, extra = state.intent2 === id;
+      const cls = main ? 'selected' : (extra ? 'extra' : '');
+      const badge = main ? `<span class="badge badge-main">${t('intent.badge.main')}</span>`
+                  : extra ? `<span class="badge badge-extra">${t('intent.badge.extra')}</span>` : '';
+      return `
+      <button class="option ${cls}" data-intent="${id}" aria-pressed="${main || extra}">
+        ${badge}
+        <h3><span class="radio" aria-hidden="true"></span>${th('intent.opt.' + id + '.title')}</h3>
+        <p>${th('intent.opt.' + id + '.desc')}</p>
+      </button>
+      ${extra ? `<button class="link-btn make-main" data-main="${id}">${t('intent.makeMain')}</button>` : ''}
+      ${(id === 'care' && (main || extra)) ? roleBox() : ''}`;
+    };
+    const ok = intentOk();
+    const hint = !state.intent ? t('intent.btn.hint') : (!ok ? t('intent.care.hint') : '');
+    const keep = () => { const y = window.scrollY; renderIntent(app); window.scrollTo(0, y); };
+    app.innerHTML = `
+      <h1 class="screen-title">${th('intent.title')}</h1>
+      <article class="card">
+        <h2>${th('intent.block.title')}</h2>
+        ${para('intent.p1')}${para('intent.howto')}
+      </article>
+      ${INTENTS.map(card).join('')}
+      <div class="actions">
+        <button class="btn btn-primary" id="next" ${ok ? '' : 'disabled'}>${t('nav.next')}</button>
+        <p class="hint">${hint}</p>
+        <button class="btn btn-ghost" id="back">${t('nav.back')}</button>
+      </div>`;
+    app.querySelectorAll('[data-intent]').forEach(b => b.onclick = () => { pickIntent(b.dataset.intent); save(); keep(); });
+    app.querySelectorAll('[data-main]').forEach(b => b.onclick = () => {
+      const was = state.intent; state.intent = b.dataset.main; state.intent2 = was; save(); keep();
+    });
+    app.querySelectorAll('[data-role]').forEach(b => b.onclick = () => { state.careRole = b.dataset.role; save(); keep(); });
+    $('#next').onclick = () => { if (intentOk()) go('done'); };
+    $('#back').onclick = () => go('birth');
+  }
+
+  // ---------- Итог ----------
+  function renderDone(app) {
+    const r = birthCheck(state.birth);
+    const title = id => t('intent.opt.' + id + '.title');
+    app.innerHTML = `
+      <img src="assets/logo-256.png" alt="" class="done-logo">
+      <h1 class="screen-title center">${th('done.title')}</h1>
+      <p class="center">${th('done.thanks')}</p>
+      <div id="match-result" class="match" ${D108_BACKEND.enabled() ? '' : 'hidden'}>
+        <p class="match-loading">${th('done.loading')}</p>
+      </div>
+      <p class="center">${th('done.next')}</p>
+      <div class="card">
+        <ul class="summary">
+          <li><span>${t('done.name')}</span><span>${esc(state.name)}</span></li>
+          <li><span>${t('done.gender')}</span><span>${state.gender ? t('birth.gender.' + state.gender) : '—'}</span></li>
+          <li><span>${t('done.age')}</span><span>${r.age != null ? esc(I.ageText(r.age)) + ' · ' + t('birth.zodiac.' + r.sign) : '—'}</span></li>
+          <li><span>${t('done.intent')}</span><span>${title(state.intent)}</span></li>
+          ${state.intent2 ? `<li><span>${t('done.intent2')}</span><span>${title(state.intent2)}</span></li>` : ''}
+          ${state.careRole ? `<li><span>${t('done.role')}</span><span>${t('intent.care.' + state.careRole)}</span></li>` : ''}
+        </ul>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" id="confirm">${t('done.confirm')}</button>
+        <button class="btn btn-ghost" id="edit">${t('done.edit')}</button>
+      </div>`;
+    $('#confirm').onclick = () => { state.confirmedAt = new Date().toISOString(); go('next'); };
+    $('#edit').onclick = () => go('name');
+    showMatches();
+  }
+
+  // ---------- После подтверждения: следующий этап (пока заглушка) ----------
+  function renderNext(app) {
+    app.innerHTML = `
+      <img src="assets/logo-256.png" alt="" class="done-logo">
+      <h1 class="screen-title center">${th('next.title')}</h1>
+      <p class="center">${th('next.text')}</p>
+      <div class="actions">
+        <button class="btn btn-ghost" id="back">${t('next.back')}</button>
+      </div>`;
+    $('#back').onclick = () => go('done');
+  }
+
+  // Счётчик «навстречу вам»: сохраняет анкету на сервере и показывает число подходящих людей
+  let lastCount = null;
+  function matchHtml(n) {
+    if (n === 0) return `<p>${th('done.zero')}</p>`;
+    if (n < cfg.minShownMatches) return `<p class="match-num">${th('done.few')}</p>`;
+    const seek = state.gender === 'm' ? 'f' : 'm';
+    return `<p class="match-num">${esc(I.matchText(n, seek))}</p>`;
+  }
+  function showMatches() {
+    const box = $('#match-result');
+    if (!box || !D108_BACKEND.enabled()) return;
+    if (lastCount !== null) box.innerHTML = matchHtml(lastCount); // при смене языка — без нового запроса
+    D108_BACKEND.saveAndCount(state, I.current).then(n => {
+      const b = $('#match-result');
+      if (!b) return;
+      if (n === null) { b.hidden = true; return; }
+      lastCount = n; b.innerHTML = matchHtml(n);
+    });
+  }
+
+  // ---------- Рендер ----------
+  function render() {
+    I.setGender(state.gender); // окончания в текстах — по полу пользователя
+    // не пускаем дальше, если предыдущие шаги не пройдены
+    if (state.rulesChecked.length > RULES_COUNT) state.rulesChecked = state.rulesChecked.slice(0, RULES_COUNT);
+    if (state.rule > RULES_COUNT - 1) state.rule = RULES_COUNT - 1;
+    const allRules = state.rulesChecked.filter(Boolean).length === RULES_COUNT;
+    if (state.step !== 'rules' && !allRules) { state.step = 'rules'; }
+    if (['name', 'birth', 'intent', 'done', 'next'].includes(state.step) && !(state.consentData && state.consentAge && state.consentAt)) state.step = 'consent';
+    if (['birth', 'intent', 'done', 'next'].includes(state.step) && (nameError(state.name) || !state.nameAccepted)) state.step = 'name';
+    if (['intent', 'done', 'next'].includes(state.step) && !birthOk()) state.step = 'birth';
+    if (state.intent && !INTENTS.includes(state.intent)) state.intent = ''; // старые варианты сброшены
+    if (state.intent2 && (!INTENTS.includes(state.intent2) || state.intent2 === state.intent || !state.intent)) state.intent2 = '';
+    if (['done', 'next'].includes(state.step) && !intentOk()) state.step = 'intent';
+    if (state.step === 'next' && !state.confirmedAt) state.step = 'done';
+
+    renderChrome();
+    const app = $('#app');
+    ({ rules: renderRules, consent: renderConsent, name: renderName, birth: renderBirth, intent: renderIntent, done: renderDone, next: renderNext }[state.step] || renderRules)(app);
+  }
+
+  I.load(() => { I.set(I.detect()); render(); });
+})();
