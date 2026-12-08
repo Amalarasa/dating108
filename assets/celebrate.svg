@@ -1,70 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" role="img" aria-label="">
-  <!-- Вариант 2: две хлопушки скрещены внизу, как бокалы при тосте; вверх веером летят лучи, конфетти и маленькие сердца. Цвета сайта. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 200" role="img" aria-label="">
+  <!-- Хлопушка в плоском стиле: облако вспышки, полосатый конус, серпантин, конфетти. Цвета сайта. -->
   <defs>
-    <linearGradient id="c1" x1="0" y1="1" x2="1" y2="0">
-      <stop offset="0" stop-color="#A42D55"/>
-      <stop offset="1" stop-color="#F06078"/>
-    </linearGradient>
-    <linearGradient id="c2" x1="1" y1="1" x2="0" y2="0">
-      <stop offset="0" stop-color="#A42D55"/>
-      <stop offset="1" stop-color="#BE3A66"/>
-    </linearGradient>
+    <clipPath id="cone"><path d="M40 172 L136.0 124.0 L88.0 76.0 Z"/></clipPath>
   </defs>
 
-  <!-- лучи вспышки: у каждой хлопушки свой веер -->
-  <g stroke-linecap="round" stroke-width="3">
-    <path d="M78 58 L70 40" stroke="#F06078"/>
-    <path d="M70 64 L54 52" stroke="#BE3A66"/>
-    <path d="M88 56 L92 38" stroke="#BE3A66"/>
-    <path d="M162 58 L170 40" stroke="#F06078"/>
-    <path d="M170 64 L186 52" stroke="#BE3A66"/>
-    <path d="M152 56 L148 38" stroke="#BE3A66"/>
+  <!-- облако вспышки -->
+  <g fill="#F7D5DE">
+    <circle cx="118" cy="86" r="42"/><circle cx="156" cy="78" r="32"/><circle cx="84" cy="70" r="28"/>
+    <circle cx="160" cy="118" r="30"/><circle cx="126" cy="132" r="30"/><circle cx="104" cy="46" r="24"/>
+    <circle cx="142" cy="44" r="24"/><circle cx="182" cy="98" r="20"/><circle cx="92" cy="112" r="22"/>
   </g>
 
-  <!-- серпантин-завитки -->
-  <g fill="none" stroke-width="2.5" stroke-linecap="round">
-    <path d="M92 64 C 100 44, 112 40, 116 28 C 119 18, 108 16, 108 24 C 108 32, 120 32, 124 24" stroke="#BE3A66"/>
-    <path d="M148 64 C 140 50, 132 52, 126 44" stroke="#F06078"/>
-    <path d="M66 76 C 50 76, 40 66, 34 56 C 30 48, 38 44, 40 50" stroke="#F06078"/>
-    <path d="M174 76 C 190 76, 200 66, 206 56 C 210 48, 202 44, 200 50" stroke="#BE3A66"/>
+  <!-- серпантин -->
+  <g fill="none" stroke-linecap="round" stroke-width="6">
+    <path d="M96 34 C 106 48, 110 62, 108 74" stroke="#F06078"/>
+    <path d="M74 58 C 84 60, 90 68, 92 78" stroke="#A42D55"/>
+    <path d="M150 34 C 136 32, 130 44, 132 58 C 134 70, 126 78, 120 80" stroke="#A42D55"/>
+    <path d="M136 96 C 144 88, 150 98, 158 90 C 164 84, 170 90, 172 86" stroke="#BE3A66"/>
+    <path d="M140 116 C 150 110, 162 112, 168 120" stroke="#F06078"/>
   </g>
 
   <!-- конфетти -->
   <g>
-    <rect x="80" y="22" width="8" height="4" rx="1" fill="#F06078" transform="rotate(-35 84 24)"/>
-    <rect x="152" y="20" width="8" height="4" rx="1" fill="#BE3A66" transform="rotate(30 156 22)"/>
-    <rect x="108" y="14" width="7" height="4" rx="1" fill="#2B1518" opacity=".5" transform="rotate(20 111 16)"/>
-    <rect x="132" y="10" width="7" height="4" rx="1" fill="#F06078" transform="rotate(-25 135 12)"/>
-    <rect x="40" y="62" width="7" height="4" rx="1" fill="#2B1518" opacity=".5" transform="rotate(40 43 64)"/>
-    <rect x="194" y="64" width="7" height="4" rx="1" fill="#BE3A66" transform="rotate(-40 197 66)"/>
-    <rect x="98" y="34" width="6" height="3.5" rx="1" fill="#A42D55" transform="rotate(60 101 36)"/>
-    <rect x="140" y="36" width="6" height="3.5" rx="1" fill="#F06078" transform="rotate(-55 143 38)"/>
-    <circle cx="66" cy="16" r="3" fill="#BE3A66"/>
-    <circle cx="176" cy="14" r="3" fill="#F06078"/>
-    <circle cx="120" cy="24" r="2.5" fill="#BE3A66"/>
-    <circle cx="30" cy="40" r="2.5" fill="#F06078"/>
-    <circle cx="210" cy="42" r="2.5" fill="#BE3A66"/>
-    <circle cx="86" cy="50" r="2" fill="#2B1518" opacity=".45"/>
-    <circle cx="156" cy="52" r="2" fill="#2B1518" opacity=".45"/>
-    <!-- маленькие сердца -->
-    <path d="M100 8 c-3 -3 -8 0 -5 4 l5 5 l5 -5 c3 -4 -2 -7 -5 -4 z" fill="#BE3A66"/>
-    <path d="M146 0 c-2.5 -2.5 -6.5 0 -4 3.5 l4 4 l4 -4 c2.5 -3.5 -1.5 -6 -4 -3.5 z" fill="#F06078" transform="translate(0 8)"/>
-    <path d="M202 18 c-2 -2 -5.5 0 -3.5 3 l3.5 3.5 l3.5 -3.5 c2 -3 -1.5 -5 -3.5 -3 z" fill="#F06078"/>
-    <path d="M38 18 c-2 -2 -5.5 0 -3.5 3 l3.5 3.5 l3.5 -3.5 c2 -3 -1.5 -5 -3.5 -3 z" fill="#BE3A66"/>
-    <!-- звёздочки -->
-    <path d="M58 92 l2 4 l4.5 .6 l-3.3 3 l.9 4.4 l-4.1 -2.2 l-4.1 2.2 l.9 -4.4 l-3.3 -3 l4.5 -.6 z" fill="#F06078" opacity=".85"/>
-    <path d="M182 92 l2 4 l4.5 .6 l-3.3 3 l.9 4.4 l-4.1 -2.2 l-4.1 2.2 l.9 -4.4 l-3.3 -3 l4.5 -.6 z" fill="#BE3A66" opacity=".85"/>
+    <circle cx="96" cy="14" r="7" fill="#F06078"/>
+    <circle cx="170" cy="22" r="8" fill="#BE3A66"/>
+    <circle cx="196" cy="52" r="5.5" fill="#2B1518" opacity=".7"/>
+    <circle cx="200" cy="136" r="7" fill="#F06078"/>
+    <circle cx="150" cy="148" r="6" fill="#BE3A66"/>
+    <circle cx="28" cy="110" r="6" fill="#F06078"/>
+    <circle cx="160" cy="182" r="6" fill="#A42D55"/>
+    <path d="M186 58 l4.5 9 l10 1.4 l-7.3 6.6 l1.8 9.8 l-9 -4.8 l-9 4.8 l1.8 -9.8 l-7.3 -6.6 l10 -1.4 z" fill="#BE3A66"/>
+    <path d="M52 30 c-3.5 -3.5 -9.5 0 -6 5 l6 6 l6 -6 c3.5 -5 -2.5 -8.5 -6 -5 z" fill="#BE3A66"/>
   </g>
 
-  <!-- скрещенные хлопушки: основания сходятся внизу, раструбы смотрят в разные стороны -->
-  <g>
-    <path d="M148 146 L70 80 L96 62 Z" fill="url(#c1)"/>
-    <path d="M118 120 L88 72" stroke="#FDECEF" stroke-width="3" opacity=".55"/>
-    <ellipse cx="83" cy="71" rx="16" ry="5" transform="rotate(-35 83 71)" fill="#A42D55"/>
+  <!-- конус -->
+  <g clip-path="url(#cone)">
+    <rect x="0" y="0" width="220" height="200" fill="#BE3A66"/>
+    <line x1="105.5" y1="191.4" x2="20.6" y2="106.5" stroke="#F06078" stroke-width="11"/><line x1="124.2" y1="172.7" x2="39.3" y2="87.8" stroke="#F06078" stroke-width="11"/><line x1="142.9" y1="153.9" x2="58.1" y2="69.1" stroke="#F06078" stroke-width="11"/>
+    <line x1="52.0" y1="164.2" x2="114.9" y2="131.7" stroke="#FDECEF" stroke-width="5" stroke-linecap="round" opacity=".55"/>
   </g>
-  <g>
-    <path d="M92 146 L170 80 L144 62 Z" fill="url(#c2)"/>
-    <path d="M122 120 L152 72" stroke="#FDECEF" stroke-width="3" opacity=".55"/>
-    <ellipse cx="157" cy="71" rx="16" ry="5" transform="rotate(35 157 71)" fill="#A42D55"/>
-  </g>
+  <!-- раструб -->
+  <ellipse cx="112" cy="100" rx="34" ry="15" transform="rotate(45.0 112 100)" fill="#7E2244" stroke="#A42D55" stroke-width="5"/>
+  <ellipse cx="114.1" cy="97.9" rx="24" ry="8" transform="rotate(45.0 114.1 97.9)" fill="#5E1830"/>
 </svg>

@@ -438,7 +438,7 @@
     const r = birthCheck(state.birth);
     const title = id => t('intent.opt.' + id + '.title');
     app.innerHTML = `
-      <img src="assets/celebrate.svg" alt="" class="done-art" width="220" height="138">
+      <img src="assets/celebrate.svg" alt="" class="done-art" width="180" height="164">
       <h1 class="screen-title center">${th('done.title')}</h1>
       <p class="center">${th('done.thanks')}</p>
       <div id="match-result" class="match" ${D108_BACKEND.enabled() ? '' : 'hidden'}>
@@ -470,7 +470,7 @@
   // ---------- После подтверждения: следующий этап (пока заглушка) ----------
   function renderNext(app) {
     app.innerHTML = `
-      <img src="assets/celebrate.svg" alt="" class="done-art" width="220" height="138">
+      <img src="assets/celebrate.svg" alt="" class="done-art" width="180" height="164">
       <h1 class="screen-title center">${th('next.title')}</h1>
       ${state.phoneMode === 'login' ? `<div class="alert" role="alert"><p class="alert-title">${th('phone.existing.title')}</p><p>${th('phone.existing')}</p></div>` : ''}
       <p class="center">${th('next.text')}</p>
