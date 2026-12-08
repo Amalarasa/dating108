@@ -25,6 +25,18 @@ D108_I18N.register({
     'nav.back':         'Назад',
     'progress.step':    'Шаг {n} из {total} · {label}',
 
+    // Меню (клик по логотипу)
+    'menu.label':       'Меню',
+    'menu.refresh':     'Обновить',
+    'menu.share':       'Поделиться',
+    'share.title':      'Dating 108',
+    'share.text':       'Приглашаю тебя в Dating 108 — сервис знакомств:',
+    'share.native':     'Другие приложения…',
+    'share.sms':        'SMS',
+    'share.email':      'Эл. почта',
+    'share.copy':       'Скопировать ссылку',
+    'share.copied':     'Ссылка скопирована',
+
     // Названия шагов
     'step.rules':       'Правила',
     'step.name':        'Имя',

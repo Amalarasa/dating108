@@ -212,3 +212,36 @@ body {
 .match p { margin: 0; }
 .match-num { font-size: 20px; font-weight: 700; color: var(--accent); line-height: 1.35; }
 .match-loading { color: var(--ink-soft); font-size: 15px; }
+
+/* Меню: тёмная полупрозрачная плашка слева, открывается кликом по логотипу */
+.topbar { position: relative; z-index: 30; }
+.menu-overlay { position: fixed; inset: var(--menu-top, 0) 0 0 0; z-index: 20; background: rgba(43, 21, 24, .15); }
+.menu {
+  position: fixed; z-index: 25; left: 0; top: var(--menu-top, 0); bottom: 0;
+  width: min(78vw, 300px); padding: 12px 10px calc(16px + env(safe-area-inset-bottom));
+  background: rgba(33, 14, 18, .82); color: #fff;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border-top-right-radius: 18px;
+  transform: translateX(-105%); transition: transform .25s ease; overflow-y: auto;
+  visibility: hidden;
+}
+.menu.open { transform: translateX(0); visibility: visible; }
+.menu-item {
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; padding: 0 14px;
+  border: 0; border-radius: 12px; background: transparent; color: inherit;
+  font: inherit; font-size: 17px; text-align: left; cursor: pointer;
+}
+.menu-item:hover, .menu-item:focus-visible { background: rgba(255, 255, 255, .1); outline: none; }
+.menu-item svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.menu-item span { flex: 1; }
+.menu-item .chev { width: 18px; height: 18px; opacity: .7; transition: transform .2s ease; }
+.menu-item.open .chev { transform: rotate(90deg); }
+.share-list { padding: 2px 0 6px 50px; }
+.share-item {
+  display: block; width: 100%; padding: 10px 12px; border: 0; border-radius: 10px;
+  background: transparent; color: rgba(255, 255, 255, .92); font: inherit; font-size: 16px;
+  text-align: left; text-decoration: none; cursor: pointer;
+}
+.share-item:hover, .share-item:focus-visible { background: rgba(255, 255, 255, .1); outline: none; }
+.share-note { margin: 4px 12px 0; font-size: 14px; color: #F7B6C6; min-height: 1em; }
+@media (prefers-reduced-motion: reduce) { .menu, .menu-item .chev { transition: none; } }

@@ -30,15 +30,6 @@
   }
   function go(step) { state.step = step; save(); render(); window.scrollTo(0, 0); }
 
-  // Клик по логотипу — пройти шаги заново с первого правила. Ответы сохраняются (их можно изменить по пути).
-  const logo = document.querySelector('.brand-logo');
-  if (logo) {
-    logo.setAttribute('role', 'button'); logo.tabIndex = 0;
-    const restart = () => { state.rule = 0; go('rules'); };
-    logo.onclick = restart;
-    logo.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); restart(); } };
-  }
-
   // ---------- Помощники ----------
   const $ = sel => document.querySelector(sel);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -57,6 +48,76 @@
       <span>${th(key)}</span>
     </label>`;
 
+  // ---------- Меню (клик по логотипу) ----------
+  // Логотип открывает и закрывает плашку слева. Пункты: «Обновить», «Поделиться» (список мессенджеров).
+  const ICON = {
+    refresh: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>',
+    share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
+    chevron: '<svg viewBox="0 0 24 24" aria-hidden="true" class="chev"><path d="M9 6l6 6-6 6"/></svg>'
+  };
+  let menuOpen = false, shareOpen = false;
+  const shareUrl = () => location.origin + '/';
+  function shareTargets() {
+    const url = shareUrl(), text = t('share.text'), both = text + ' ' + url;
+    const e = encodeURIComponent;
+    const mobile = window.matchMedia('(pointer: coarse)').matches;
+    const list = [];
+    if (navigator.share) list.push({ id: 'native', label: t('share.native') });
+    list.push({ id: 'whatsapp', label: 'WhatsApp', href: 'https://wa.me/?text=' + e(both) });
+    list.push({ id: 'telegram', label: 'Telegram', href: 'https://t.me/share/url?url=' + e(url) + '&text=' + e(text) });
+    if (mobile) list.push({ id: 'viber', label: 'Viber', href: 'viber://forward?text=' + e(both) });
+    if (mobile) list.push({ id: 'messenger', label: 'Messenger', href: 'fb-messenger://share/?link=' + e(url) });
+    if (mobile) list.push({ id: 'sms', label: t('share.sms'), href: 'sms:?&body=' + e(both) });
+    list.push({ id: 'email', label: t('share.email'), href: 'mailto:?subject=' + e(t('share.title')) + '&body=' + e(both) });
+    list.push({ id: 'copy', label: t('share.copy') });
+    return list;
+  }
+  function renderMenu() {
+    const m = $('#menu'); if (!m) return;
+    m.setAttribute('aria-label', t('menu.label'));
+    m.innerHTML = `
+      <button class="menu-item" data-act="refresh">${ICON.refresh}<span>${esc(t('menu.refresh'))}</span></button>
+      <button class="menu-item ${shareOpen ? 'open' : ''}" data-act="share" aria-expanded="${shareOpen}">${ICON.share}<span>${esc(t('menu.share'))}</span>${ICON.chevron}</button>
+      <div class="share-list" ${shareOpen ? '' : 'hidden'}>
+        ${shareTargets().map(x => x.href
+          ? `<a class="share-item" data-share="${x.id}" href="${esc(x.href)}" target="_blank" rel="noopener">${esc(x.label)}</a>`
+          : `<button class="share-item" data-share="${x.id}">${esc(x.label)}</button>`).join('')}
+        <p class="share-note" id="share-note" aria-live="polite"></p>
+      </div>`;
+    m.querySelector('[data-act="refresh"]').onclick = () => location.reload();
+    m.querySelector('[data-act="share"]').onclick = () => { shareOpen = !shareOpen; renderMenu(); };
+    const nat = m.querySelector('[data-share="native"]');
+    if (nat) nat.onclick = () => navigator.share({ title: t('share.title'), text: t('share.text'), url: shareUrl() }).catch(() => {});
+    m.querySelector('[data-share="copy"]').onclick = async () => {
+      const note = $('#share-note');
+      try { await navigator.clipboard.writeText(shareUrl()); }
+      catch (e) { // запасной способ для старых браузеров
+        const ta = document.createElement('textarea'); ta.value = shareUrl(); document.body.appendChild(ta);
+        ta.select(); try { document.execCommand('copy'); } catch (e2) { /* ignore */ } ta.remove();
+      }
+      note.textContent = t('share.copied');
+    };
+  }
+  function setMenu(open) {
+    menuOpen = open;
+    if (!open) shareOpen = false;
+    const top = Math.max(0, document.querySelector('.topbar').getBoundingClientRect().bottom);
+    document.documentElement.style.setProperty('--menu-top', top + 'px');
+    renderMenu();
+    $('#menu').classList.toggle('open', open);
+    $('#menu').setAttribute('aria-hidden', String(!open));
+    $('#menu-overlay').hidden = !open;
+    $('#menu-toggle').setAttribute('aria-expanded', String(open));
+  }
+  const toggle = $('#menu-toggle');
+  if (toggle) {
+    toggle.setAttribute('role', 'button'); toggle.tabIndex = 0; toggle.setAttribute('aria-controls', 'menu');
+    toggle.onclick = () => setMenu(!menuOpen);
+    toggle.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMenu(!menuOpen); } };
+    $('#menu-overlay').onclick = () => setMenu(false);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && menuOpen) setMenu(false); });
+  }
+
   // ---------- Шапка, прогресс, подвал ----------
   function renderChrome() {
     document.title = t('app.title');
@@ -68,6 +129,7 @@
       `<button class="lang-btn ${p.code === I.current ? 'active' : ''}" data-lang="${p.code}" title="${esc(p.name)}">${esc(p.short || p.code.toUpperCase())}</button>`
     ).join('');
     sw.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { I.set(b.dataset.lang); render(); });
+    if (menuOpen) renderMenu(); // подписи меню — на выбранном языке
 
     const idx = STEPS.indexOf(state.step);
     const prog = $('#progress');

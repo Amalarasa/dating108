@@ -18,6 +18,18 @@ D108_I18N.register({
     'nav.back':         'Tilbake',
     'progress.step':    'Steg {n} av {total} · {label}',
 
+    // Меню (клик по логотипу)
+    'menu.label':       'Meny',
+    'menu.refresh':     'Oppdater',
+    'menu.share':       'Del',
+    'share.title':      'Dating 108',
+    'share.text':       'Bli med på Dating 108 — en datingtjeneste:',
+    'share.native':     'Andre apper…',
+    'share.sms':        'SMS',
+    'share.email':      'E-post',
+    'share.copy':       'Kopier lenke',
+    'share.copied':     'Lenken er kopiert',
+
     // Stegnavn
     'step.rules':       'Regler',
     'step.name':        'Navn',
