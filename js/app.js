@@ -79,7 +79,7 @@
       <p class="counter">${t('rules.counter', { n, total: RULES_COUNT })}</p>
       <article class="card">
         <h2>${th('card.' + n + '.title')}</h2>
-        ${para('card.' + n + '.p1')}${para('card.' + n + '.p2')}${para('card.' + n + '.p3')}
+        ${para('card.' + n + '.p1')}${para('card.' + n + '.p2')}${para('card.' + n + '.p3')}${para('card.' + n + '.p4')}
         ${quote('card.' + n + '.quote', 'card.' + n + '.author')}
       </article>
       ${check('rule-check', 'card.' + n + '.check', on)}

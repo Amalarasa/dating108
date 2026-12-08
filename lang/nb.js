@@ -34,6 +34,7 @@ D108_I18N.register({
     'card.1.p1':        'Du går nå inn i Dating 108.',
     'card.1.p2':        'Folk møtes her av mange grunner — fra uforpliktende samtaler til å stifte familie.',
     'card.1.p3':        'Men uansett begynner alt med det viktigste: et ærlig bilde av deg selv.',
+    'card.1.p4':        '!! Plattformen bygger på den klassiske modellen der det maskuline og det feminine utfyller hverandre, og er laget for å finne en partner av motsatt kjønn innenfor fem samspillsretninger.',
     'card.1.quote':     '«Vær deg selv – alle andre er allerede opptatt.»',
     'card.1.author':    '— Oscar Wilde',
     'card.1.check':     'Jeg forstår, la oss fortsette',
