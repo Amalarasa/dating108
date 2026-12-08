@@ -264,3 +264,8 @@ body {
 }
 .alert p { margin: 0; }
 .alert .alert-title { color: var(--accent-dark); font-weight: 700; font-size: 18px; margin-bottom: 6px; }
+
+.phone-label { margin-top: 14px; }
+.phone-row { display: flex; align-items: center; gap: 8px; }
+.phone-prefix { font-size: 18px; font-weight: 600; color: var(--ink); min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
+.phone-row .input { flex: 1; min-width: 0; }

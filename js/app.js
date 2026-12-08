@@ -16,7 +16,7 @@
   const blank = () => ({ step: 'rules', rule: 0, rulesChecked: [],
     consentData: false, consentAge: false, consentAt: '',
     name: '', nameAccepted: false, gender: '', birth: { d: '', m: '', y: '' }, intent: '', intent2: '', careRole: '',
-    phone: '', phoneMode: '', phoneSentAt: 0, phoneVerifiedAt: '' });
+    phone: '', phoneCountry: 'NO', phoneLocal: '', phoneMode: '', phoneSentAt: 0, phoneVerifiedAt: '' });
   let state = load();
 
   function load() {
@@ -484,7 +484,28 @@
   const RESEND_SECONDS = 60;
   let phoneTimer = null, phoneBusy = false, phoneErr = '';
   const normPhone = v => { const d = String(v || '').replace(/[^\d+]/g, ''); return d.startsWith('00') ? '+' + d.slice(2) : d; };
-  const phoneOk = v => /^\+[1-9]\d{6,14}$/.test(normPhone(v));
+  // Код страны выбирается из списка, номер вводится без него (начальный 0 убираем, кроме Италии).
+  // Если человек вставил номер целиком с «+», берём его как есть.
+  const countryOf = iso => (window.D108_COUNTRIES || []).find(c => c.iso === iso) || { iso: 'NO', code: '47' };
+  function fullPhone(iso, local) {
+    const raw = String(local || '').trim();
+    if (raw.startsWith('+') || raw.startsWith('00')) return normPhone(raw);
+    let d = raw.replace(/\D/g, '');
+    if (iso !== 'IT') d = d.replace(/^0+/, '');
+    return '+' + countryOf(iso).code + d;
+  }
+  const phoneOk = (iso, local) => String(local || '').replace(/\D/g, '').length >= 4 && /^\+[1-9]\d{6,14}$/.test(fullPhone(iso, local));
+  const flag = iso => iso.replace(/./g, c => String.fromCodePoint(127397 + c.charCodeAt(0)));
+  function countryOptions(selected) {
+    let dn = null;
+    try { dn = new Intl.DisplayNames([I.current], { type: 'region' }); } catch (e) { /* старый браузер — покажем коды */ }
+    const name = iso => { try { return (dn && dn.of(iso)) || iso; } catch (e) { return iso; } };
+    const list = (window.D108_COUNTRIES || []).map(c => ({ iso: c.iso, code: c.code, name: name(c.iso) }))
+      .sort((a, b) => a.name.localeCompare(b.name, I.current));
+    const first = list.filter(c => c.iso === 'NO'); // Норвегия — первой в списке
+    return first.concat(list.filter(c => c.iso !== 'NO')).map(c =>
+      `<option value="${c.iso}" ${c.iso === selected ? 'selected' : ''}>${flag(c.iso)} ${esc(c.name)} +${c.code}</option>`).join('');
+  }
 
   function renderPhone(app) {
     clearInterval(phoneTimer);
@@ -505,8 +526,13 @@
         <button class="btn btn-ghost" id="change">${t('phone.code.change')}</button>
       </div>` : `
       <div class="card">
-        <label class="field-label" for="phone-input">${t('phone.field')}</label>
-        <input class="input" id="phone-input" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" value="${esc(state.phone || '+47 ')}">
+        <label class="field-label" for="phone-country">${t('phone.country')}</label>
+        <select class="select" id="phone-country" autocomplete="tel-country-code">${countryOptions(state.phoneCountry || 'NO')}</select>
+        <label class="field-label phone-label" for="phone-input">${t('phone.field')}</label>
+        <div class="phone-row">
+          <span class="phone-prefix" id="phone-prefix">+${countryOf(state.phoneCountry || 'NO').code}</span>
+          <input class="input" id="phone-input" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" value="${esc(state.phoneLocal || '')}">
+        </div>
         <p class="error" id="phone-error" role="alert">${phoneErr ? esc(t('phone.err.' + phoneErr)) : ''}</p>
         <p class="field-hint">${th('phone.field.hint')}</p>
       </div>
@@ -519,11 +545,16 @@
 
     if (!sent) {
       const input = $('#phone-input');
-      const upd = () => { $('#send').disabled = phoneBusy || !phoneOk(input.value); };
-      input.oninput = () => { state.phone = input.value; save(); setErr(''); upd(); };
+      const country = $('#phone-country');
+      const upd = () => { $('#send').disabled = phoneBusy || !phoneOk(country.value, input.value); };
+      country.onchange = () => {
+        state.phoneCountry = country.value; save();
+        $('#phone-prefix').textContent = '+' + countryOf(country.value).code; setErr(''); upd(); input.focus();
+      };
+      input.oninput = () => { state.phoneLocal = input.value; save(); setErr(''); upd(); };
       $('#send').onclick = async () => {
-        if (!phoneOk(input.value)) { setErr('format'); return; }
-        state.phone = normPhone(input.value);
+        if (!phoneOk(country.value, input.value)) { setErr('format'); return; }
+        state.phone = fullPhone(country.value, input.value);
         phoneBusy = true; upd(); $('#send').textContent = t('phone.sending');
         try {
           const mode = await D108_BACKEND.sendPhoneCode(state.phone);
