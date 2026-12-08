@@ -472,7 +472,7 @@
     app.innerHTML = `
       <img src="assets/logo-256.png" alt="" class="done-logo">
       <h1 class="screen-title center">${th('next.title')}</h1>
-      ${state.phoneMode === 'login' ? `<p class="center notice">${th('phone.existing')}</p>` : ''}
+      ${state.phoneMode === 'login' ? `<div class="alert" role="alert"><p class="alert-title">${th('phone.existing.title')}</p><p>${th('phone.existing')}</p></div>` : ''}
       <p class="center">${th('next.text')}</p>
       <div class="actions">
         <button class="btn btn-ghost" id="back">${t('next.back')}</button>

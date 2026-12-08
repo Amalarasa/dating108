@@ -236,6 +236,7 @@ D108_I18N.register({
     'phone.err.limit': "Too many attempts. Please wait a little and try again.",
     'phone.err.send': "We could not send the SMS. Please check the number and try again.",
     'phone.err.network': "No connection to the server. Please check your internet and try again.",
-    'phone.existing': "This number was confirmed before — your answers have been saved to your profile.",
+    'phone.existing.title': "This number is already registered",
+    'phone.existing': "One number, one profile — so no second profile was created. We opened your earlier profile with this number, and the answers you have just entered replaced the previous ones in it.",
   }
 });

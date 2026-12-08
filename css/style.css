@@ -257,4 +257,10 @@ body {
 
 /* Подтверждение телефона */
 .code-input { font-size: 24px; letter-spacing: .3em; text-align: center; font-variant-numeric: tabular-nums; }
-.notice { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+/* Предупреждение в стиле сайта: малиновая полоса слева, розовый фон, заголовок акцентным цветом */
+.alert {
+  background: var(--rose-tint); border: 1px solid var(--rose); border-left: 5px solid var(--accent);
+  border-radius: 12px; padding: 14px 16px; margin: 0 0 16px; text-align: left;
+}
+.alert p { margin: 0; }
+.alert .alert-title { color: var(--accent-dark); font-weight: 700; font-size: 18px; margin-bottom: 6px; }

@@ -236,6 +236,7 @@ D108_I18N.register({
     'phone.err.limit': "For mange forsøk. Vent litt og prøv igjen.",
     'phone.err.send': "Vi klarte ikke å sende SMS-en. Sjekk nummeret og prøv igjen.",
     'phone.err.network': "Ingen forbindelse med serveren. Sjekk internett og prøv igjen.",
-    'phone.existing': "Dette nummeret er bekreftet tidligere — svarene dine er lagret i profilen din.",
+    'phone.existing.title': "Dette nummeret er allerede registrert",
+    'phone.existing': "Ett nummer, én profil — derfor ble det ikke opprettet en ny profil. Vi åpnet den tidligere profilen din med dette nummeret, og svarene du nettopp skrev inn, erstattet de forrige.",
   }
 });
