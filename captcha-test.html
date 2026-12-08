@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Dating 108 — проверка CAPTCHA</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 24px; color: #2b1518; background: #FBF6F7; }
+    h1 { font-size: 20px; }
+    #result { margin-top: 16px; padding: 12px; border-radius: 10px; background: #fff; font-size: 16px; }
+    .ok { color: #1f7a3a; } .bad { color: #b3261e; }
+  </style>
+</head>
+<body>
+  <!-- Служебная страница: проверяет CAPTCHA и вход на сервер, ничего не сохраняет. -->
+  <h1>Проверка CAPTCHA</h1>
+  <p>Если ниже появится окошко, поставьте галочку.</p>
+  <div id="box"></div>
+  <div id="result">Идёт проверка…</div>
+
+  <script src="js/config.js"></script>
+  <script src="js/vendor/supabase-2.119.2.js"></script>
+  <script>
+    const out = (t, cls) => { const r = document.getElementById('result'); r.textContent = t; r.className = cls || ''; };
+    window.onTurnstileLoad = function () {
+      window.turnstile.render('#box', {
+        sitekey: D108_CONFIG.turnstileSiteKey,
+        language: 'auto',
+        callback: async function (token) {
+          out('CAPTCHA пройдена, проверяю вход на сервер…');
+          try {
+            const c = window.supabase.createClient(D108_CONFIG.supabaseUrl, D108_CONFIG.supabaseKey,
+              { auth: { persistSession: false, autoRefreshToken: false } });
+            const r = await c.auth.signInAnonymously({ options: { captchaToken: token } });
+            if (r.error) out('Сервер отказал: ' + r.error.message, 'bad');
+            else { out('✓ Всё работает: CAPTCHA пройдена, сервер пустил.', 'ok'); c.auth.signOut(); }
+          } catch (e) { out('Ошибка: ' + e.message, 'bad'); }
+        },
+        'error-callback': function (code) { out('CAPTCHA не пройдена, код ' + code, 'bad'); }
+      });
+    };
+  </script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad" async defer></script>
+</body>
+</html>
