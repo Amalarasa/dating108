@@ -167,6 +167,14 @@ window.D108_BACKEND = (function () {
     return user.id;
   }
 
+  /** Запоминает на сервере шаг, на котором участник остановился (только для анкет с подтверждённым номером). */
+  async function saveProgress(step) {
+    const sb = await client();
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session || !session.user.phone) return;
+    await sb.from('profiles').update({ progress_step: step }).eq('id', session.user.id);
+  }
+
   /** Анкета текущего пользователя с сервера (для продолжения на другом устройстве) или null. */
   async function loadProfile() {
     const sb = await client();
@@ -177,5 +185,5 @@ window.D108_BACKEND = (function () {
     return data || null;
   }
 
-  return { enabled, saveAndCount, sendPhoneCode, verifyPhoneCode, loadProfile, phoneError };
+  return { enabled, saveAndCount, sendPhoneCode, verifyPhoneCode, loadProfile, saveProgress, phoneError };
 })();

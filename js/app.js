@@ -31,7 +31,11 @@
   function save() {
     try { localStorage.setItem(cfg.storageKey, JSON.stringify(state)); } catch (e) { /* ignore */ }
   }
-  function go(step) { state.step = step; save(); render(); window.scrollTo(0, 0); }
+  function go(step) {
+    state.step = step; save(); render(); window.scrollTo(0, 0);
+    // с подтверждённым номером шаг запоминается и на сервере — чтобы продолжить с другого устройства
+    if (state.phoneVerifiedAt && step !== 'phone' && window.D108_BACKEND && D108_BACKEND.enabled()) D108_BACKEND.saveProgress(state.step).catch(() => {});
+  }
 
   // ---------- Помощники ----------
   const $ = sel => document.querySelector(sel);
@@ -618,7 +622,12 @@
         phoneLoginOnly = false;
         let row = null;
         try { row = await D108_BACKEND.loadProfile(); } catch (e) { /* нет связи — продолжим с тем, что есть */ }
-        if (row) { applyProfile(row); state.phoneMode = 'restored'; go('done'); }
+        if (row) {
+          applyProfile(row); state.phoneMode = 'restored';
+          // открываем шаг, на котором человек остановился; если чего-то не хватает, render() сам приведёт к первому незаполненному шагу
+          const steps = ['rules', 'consent', 'name', 'birth', 'intent', 'done', 'next'];
+          go(steps.includes(row.progress_step) ? row.progress_step : 'next');
+        }
         else { loginNotice = 'none'; go(phoneReturn === 'phone' ? 'rules' : phoneReturn); }
       } catch (e) {
         phoneBusy = false; setErr(D108_BACKEND.phoneError(e) === 'send' ? 'code' : D108_BACKEND.phoneError(e)); upd();
