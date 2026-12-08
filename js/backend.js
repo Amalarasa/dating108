@@ -113,12 +113,14 @@ window.D108_BACKEND = (function () {
 
   /** Код ошибки для экрана: 'limit' | 'code' | 'send' | 'network' */
   function phoneError(e) {
-    const code = (e && (e.code || e.error_code)) || '';
-    const msg = (e && e.message) || '';
+    const code = String((e && (e.code || e.error_code)) || '');
+    const msg = String((e && e.message) || '');
     const status = e && e.status;
-    if (status === 429 || /rate|too many|frequency|seconds/i.test(code + ' ' + msg)) return 'limit';
-    if (/otp|token|expired|invalid.*code/i.test(code + ' ' + msg)) return 'code';
+    if (/sms_send_failed|provider/i.test(code + ' ' + msg)) return 'send';
+    if (status === 429 || /rate_limit|over_.*limit|too many|frequency|only request this after/i.test(code + ' ' + msg)) return 'limit';
+    if (/otp_expired|otp_disabled|invalid.*(otp|token|code)|token.*(expired|invalid)/i.test(code + ' ' + msg)) return 'code';
     if (/fetch|network|timeout/i.test(msg)) return 'network';
+    console.warn('Dating 108: телефон —', code, msg);
     return 'send';
   }
 
