@@ -18,6 +18,8 @@
     name: '', nameAccepted: false, gender: '', birth: { d: '', m: '', y: '' }, intent: '', intent2: '', careRole: '',
     phone: '', phoneCountry: 'NO', phoneLocal: '', phoneMode: '', phoneSentAt: 0, phoneVerifiedAt: '' });
   let state = load();
+  // Вход «только по номеру» (продолжить анкету с другого устройства)
+  let phoneLoginOnly = false, phoneReturn = 'rules', loginNotice = '';
 
   function load() {
     try {
@@ -54,7 +56,8 @@
   const ICON = {
     refresh: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>',
     share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
-    chevron: '<svg viewBox="0 0 24 24" aria-hidden="true" class="chev"><path d="M9 6l6 6-6 6"/></svg>'
+    chevron: '<svg viewBox="0 0 24 24" aria-hidden="true" class="chev"><path d="M9 6l6 6-6 6"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>'
   };
   let menuOpen = false, shareOpen = false;
   const shareUrl = () => location.origin + '/';
@@ -78,6 +81,7 @@
     m.setAttribute('aria-label', t('menu.label'));
     m.innerHTML = `
       <button class="menu-item" data-act="refresh">${ICON.refresh}<span>${esc(t('menu.refresh'))}</span></button>
+      ${!state.phoneVerifiedAt && D108_BACKEND.enabled() ? `<button class="menu-item" data-act="login">${ICON.phone}<span>${esc(t('menu.login'))}</span></button>` : ''}
       <button class="menu-item ${shareOpen ? 'open' : ''}" data-act="share" aria-expanded="${shareOpen}">${ICON.share}<span>${esc(t('menu.share'))}</span>${ICON.chevron}</button>
       <div class="share-list" ${shareOpen ? '' : 'hidden'}>
         ${shareTargets().map(x => x.href
@@ -86,6 +90,12 @@
         <p class="share-note" id="share-note" aria-live="polite"></p>
       </div>`;
     m.querySelector('[data-act="refresh"]').onclick = () => location.reload();
+    const loginBtn = m.querySelector('[data-act="login"]');
+    if (loginBtn) loginBtn.onclick = () => {
+      phoneLoginOnly = true; phoneReturn = state.step === 'phone' ? 'rules' : state.step;
+      state.phoneSentAt = 0; state.phoneMode = ''; phoneErr = '';
+      setMenu(false); go('phone');
+    };
     m.querySelector('[data-act="share"]').onclick = () => { shareOpen = !shareOpen; renderMenu(); };
     const nat = m.querySelector('[data-share="native"]');
     if (nat) nat.onclick = () => navigator.share({ title: t('share.title'), text: t('share.text'), url: shareUrl() }).catch(() => {});
@@ -507,12 +517,29 @@
       `<option value="${c.iso}" ${c.iso === selected ? 'selected' : ''}>${flag(c.iso)} ${esc(c.name)} +${c.code}</option>`).join('');
   }
 
+  /** Заполняет ответы анкетой с сервера (вход по номеру на другом устройстве). */
+  function applyProfile(row) {
+    if (row.name) { state.name = row.name; state.nameAccepted = true; }
+    state.gender = row.gender || state.gender;
+    if (row.birth_date) {
+      const [y, m, d] = String(row.birth_date).split('-');
+      state.birth = { d: String(Number(d)), m: String(Number(m)), y: String(Number(y)) };
+    }
+    state.intent = row.intent || '';
+    state.intent2 = row.intent2 || '';
+    state.careRole = row.care_role || '';
+    if (row.consent_at) { state.consentAt = row.consent_at; state.consentData = true; state.consentAge = true; }
+    state.rulesChecked = Array(RULES_COUNT).fill(true); state.rule = RULES_COUNT - 1;
+    state.confirmedAt = state.confirmedAt || new Date().toISOString();
+    save();
+  }
+
   function renderPhone(app) {
     clearInterval(phoneTimer);
     const sent = !!state.phoneSentAt && !!state.phoneMode;
     app.innerHTML = `
-      <h1 class="screen-title">${th('phone.title')}</h1>
-      <article class="card">${para('phone.p1')}${para('phone.p2')}</article>
+      <h1 class="screen-title">${th(phoneLoginOnly ? 'phone.login.title' : 'phone.title')}</h1>
+      <article class="card">${phoneLoginOnly ? para('phone.login.p1') + para('phone.login.p2') : para('phone.p1') + para('phone.p2')}</article>
       ${sent ? `
       <div class="card">
         <p>${esc(t('phone.code.sent', { phone: state.phone }))}</p>
@@ -565,7 +592,7 @@
           phoneBusy = false; setErr(D108_BACKEND.phoneError(e)); $('#send').textContent = t('phone.send'); upd();
         }
       };
-      $('#back').onclick = () => { phoneErr = ''; go('done'); };
+      $('#back').onclick = () => { phoneErr = ''; if (phoneLoginOnly) { phoneLoginOnly = false; go(phoneReturn); } else go('done'); };
       upd();
       return;
     }
@@ -584,9 +611,15 @@
     $('#verify').onclick = async () => {
       phoneBusy = true; upd();
       try {
-        await D108_BACKEND.verifyPhoneCode(state.phone, code.value, state.phoneMode, state, I.current);
+        await D108_BACKEND.verifyPhoneCode(state.phone, code.value, state.phoneMode, phoneLoginOnly ? null : state, I.current);
         phoneBusy = false; phoneErr = '';
-        state.phoneVerifiedAt = new Date().toISOString(); clearInterval(phoneTimer); go('next');
+        state.phoneVerifiedAt = new Date().toISOString(); clearInterval(phoneTimer);
+        if (!phoneLoginOnly) { go('next'); return; }
+        phoneLoginOnly = false;
+        let row = null;
+        try { row = await D108_BACKEND.loadProfile(); } catch (e) { /* нет связи — продолжим с тем, что есть */ }
+        if (row) { applyProfile(row); state.phoneMode = 'restored'; go('done'); }
+        else { loginNotice = 'none'; go(phoneReturn === 'phone' ? 'rules' : phoneReturn); }
       } catch (e) {
         phoneBusy = false; setErr(D108_BACKEND.phoneError(e) === 'send' ? 'code' : D108_BACKEND.phoneError(e)); upd();
       }
@@ -626,6 +659,7 @@
   // ---------- Рендер ----------
   function render() {
     I.setGender(state.gender); // окончания в текстах — по полу пользователя
+    if (state.step === 'phone' && phoneLoginOnly) { renderChrome(); renderPhone($('#app')); return; }
     // не пускаем дальше, если предыдущие шаги не пройдены
     if (state.rulesChecked.length > RULES_COUNT) state.rulesChecked = state.rulesChecked.slice(0, RULES_COUNT);
     if (state.rule > RULES_COUNT - 1) state.rule = RULES_COUNT - 1;
@@ -644,6 +678,10 @@
     renderChrome();
     const app = $('#app');
     ({ rules: renderRules, consent: renderConsent, name: renderName, birth: renderBirth, intent: renderIntent, done: renderDone, phone: renderPhone, next: renderNext }[state.step] || renderRules)(app);
+    if (loginNotice) { // результат входа по номеру, если анкеты с ним ещё нет
+      app.insertAdjacentHTML('afterbegin', `<div class="alert" role="alert"><p class="alert-title">${th('phone.login.none.title')}</p><p>${th('phone.login.none')}</p></div>`);
+      loginNotice = '';
+    }
   }
 
   I.load(() => { I.set(I.detect()); render(); });

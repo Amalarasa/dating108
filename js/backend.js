@@ -75,9 +75,13 @@ window.D108_BACKEND = (function () {
   }
 
   /** Строка таблицы profiles: только то, что нужно для подбора. */
+  const pad2 = v => String(v).padStart(2, '0');
   function profileRow(id, state, lang) {
+    const b = state.birth || {};
     return {
       id,
+      name: state.name || null,
+      birth_date: (b.y && b.m && b.d) ? `${b.y}-${pad2(b.m)}-${pad2(b.d)}` : null,
       gender: state.gender,
       birth_year: Number(state.birth.y),
       intent: state.intent,
@@ -156,10 +160,22 @@ window.D108_BACKEND = (function () {
     const r = await sb.auth.verifyOtp({ phone, token: code, type: mode === 'login' ? 'sms' : 'phone_change' });
     if (r.error) throw r.error;
     const user = (r.data && r.data.user) || (await sb.auth.getUser()).data.user;
-    const up = await sb.from('profiles').upsert(profileRow(user.id, state, lang));
-    if (up.error) throw up.error;
+    if (state && state.gender && state.intent) { // вход «только по номеру» без ответов — ничего не перезаписываем
+      const up = await sb.from('profiles').upsert(profileRow(user.id, state, lang));
+      if (up.error) throw up.error;
+    }
     return user.id;
   }
 
-  return { enabled, saveAndCount, sendPhoneCode, verifyPhoneCode, phoneError };
+  /** Анкета текущего пользователя с сервера (для продолжения на другом устройстве) или null. */
+  async function loadProfile() {
+    const sb = await client();
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return null;
+    const { data, error } = await sb.from('profiles').select('*').eq('id', session.user.id).maybeSingle();
+    if (error) throw error;
+    return data || null;
+  }
+
+  return { enabled, saveAndCount, sendPhoneCode, verifyPhoneCode, loadProfile, phoneError };
 })();

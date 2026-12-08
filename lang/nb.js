@@ -21,6 +21,7 @@ D108_I18N.register({
     // Меню (клик по логотипу)
     'menu.label':       'Meny',
     'menu.refresh':     'Oppdater',
+    'menu.login': "Logg inn med telefonnummer",
     'menu.share':       'Del',
     'share.title':      'Dating 108',
     'share.text':       'Bli med på Dating 108 — en datingtjeneste:',
@@ -239,5 +240,10 @@ D108_I18N.register({
     'phone.err.network': "Ingen forbindelse med serveren. Sjekk internett og prøv igjen.",
     'phone.existing.title': "Dette nummeret er allerede registrert",
     'phone.existing': "Ett nummer, én profil — derfor ble det ikke opprettet en ny profil. Vi åpnet den tidligere profilen din med dette nummeret, og svarene du nettopp skrev inn, erstattet de forrige.",
+    'phone.login.title': "Logg inn med telefonnummer",
+    'phone.login.p1': "Hvis du allerede har fylt ut spørreskjemaet på en annen enhet, skriv inn nummeret du bekreftet da.",
+    'phone.login.p2': "Vi sender deg en SMS med en kode og åpner profilen din der du slapp.",
+    'phone.login.none.title': "Det finnes ingen profil med dette nummeret ennå",
+    'phone.login.none': "Nummeret er bekreftet. Gå gjennom trinnene i spørreskjemaet — svarene lagres på dette nummeret."
   }
 });

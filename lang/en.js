@@ -21,6 +21,7 @@ D108_I18N.register({
     // Меню (клик по логотипу)
     'menu.label':       'Menu',
     'menu.refresh':     'Refresh',
+    'menu.login': "Log in with your phone number",
     'menu.share':       'Share',
     'share.title':      'Dating 108',
     'share.text':       'Join me on Dating 108 — a dating service:',
@@ -239,5 +240,10 @@ D108_I18N.register({
     'phone.err.network': "No connection to the server. Please check your internet and try again.",
     'phone.existing.title': "This number is already registered",
     'phone.existing': "One number, one profile — so no second profile was created. We opened your earlier profile with this number, and the answers you have just entered replaced the previous ones in it.",
+    'phone.login.title': "Log in with your phone number",
+    'phone.login.p1': "If you have already filled in the questionnaire on another device, enter the number you confirmed then.",
+    'phone.login.p2': "We will send you an SMS with a code and open your profile where you left off.",
+    'phone.login.none.title': "There is no profile with this number yet",
+    'phone.login.none': "Your number is confirmed. Go through the questionnaire steps — your answers will be saved under this number."
   }
 });
