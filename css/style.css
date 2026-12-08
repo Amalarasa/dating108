@@ -37,12 +37,12 @@ body {
   max-width: 560px; width: 100%; margin: 0 auto;
 }
 .brand { display: flex; align-items: flex-end; gap: 3px; }
-.brand-logo { width: 72px; height: 72px; display: block; }
+.brand-logo { width: 72px; height: 72px; display: block; cursor: pointer; }
 /* Название: узкий тонкий шрифт, базовая линия букв — по нижней точке логотипа */
 .brand-name {
   font-family: "Oswald", "Arial Narrow", sans-serif; font-weight: 300;
   font-size: 28px; line-height: 1; letter-spacing: .5px; white-space: nowrap;
-  margin-bottom: calc(11.75px - 0.12em); /* 6.75px — прозрачное поле внизу логотипа, +5px выше по просьбе владельца */
+  margin-bottom: calc(21.75px - 0.12em); /* 6.75px — прозрачное поле внизу логотипа, +5px и ещё +10px выше по просьбе владельца */
 }
 .lang-switch { display: flex; gap: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
 .lang-btn {

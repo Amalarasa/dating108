@@ -30,6 +30,15 @@
   }
   function go(step) { state.step = step; save(); render(); window.scrollTo(0, 0); }
 
+  // Клик по логотипу — пройти шаги заново с первого правила. Ответы сохраняются (их можно изменить по пути).
+  const logo = document.querySelector('.brand-logo');
+  if (logo) {
+    logo.setAttribute('role', 'button'); logo.tabIndex = 0;
+    const restart = () => { state.rule = 0; go('rules'); };
+    logo.onclick = restart;
+    logo.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); restart(); } };
+  }
+
   // ---------- Помощники ----------
   const $ = sel => document.querySelector(sel);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
