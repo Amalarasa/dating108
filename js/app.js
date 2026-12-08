@@ -101,7 +101,7 @@
   function setMenu(open) {
     menuOpen = open;
     if (!open) shareOpen = false;
-    const top = Math.max(0, document.querySelector('.topbar').getBoundingClientRect().bottom);
+    const top = Math.max(0, document.querySelector('.sticky-top').getBoundingClientRect().bottom);
     document.documentElement.style.setProperty('--menu-top', top + 'px');
     renderMenu();
     $('#menu').classList.toggle('open', open);
@@ -119,8 +119,8 @@
   }
 
   // Тонкая линия под закреплённой шапкой, когда страница прокручена
-  const topbar = document.querySelector('.topbar');
-  const onScroll = () => topbar.classList.toggle('scrolled', window.scrollY > 4);
+  const stickyTop = document.querySelector('.sticky-top');
+  const onScroll = () => stickyTop.classList.toggle('scrolled', window.scrollY > 4);
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
   // ---------- Шапка, прогресс, подвал ----------
