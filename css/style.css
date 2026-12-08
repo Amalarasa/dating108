@@ -251,3 +251,6 @@ body {
 .share-item:hover, .share-item:focus-visible { background: rgba(255, 255, 255, .1); outline: none; }
 .share-note { margin: 4px 12px 0; font-size: 14px; color: #F7B6C6; min-height: 1em; }
 @media (prefers-reduced-motion: reduce) { .menu, .menu-item .chev { transition: none; } }
+
+/* CAPTCHA Turnstile: появляется внизу экрана, только если нужна проверка */
+#d108-captcha { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 50; }

@@ -22,6 +22,10 @@ window.D108_CONFIG = {
   supabaseUrl: 'https://hnsajshfjvusdexeflha.supabase.co',
   supabaseKey: 'sb_publishable_NWM0CYXyW5qYFdKWSjaUjg_xN9pHOKK',
 
+  // CAPTCHA Cloudflare Turnstile (виджет «Dating 108»): открытый ключ сайта.
+  // Секретный ключ Turnstile хранится только в Supabase → Auth → Attack Protection.
+  turnstileSiteKey: '0x4AAAAAAGmnsZoc6wMQT62k',
+
   // Счётчик совпадений без цифр (решение владельца 08.12.2026):
   // 0 — «пока нет, оставьте анкету»; от 1 до (manyMatchesFrom − 1) — «уже идут первые…»;
   // от manyMatchesFrom — «интересуются многие…». Точное число участнику не показывается.
