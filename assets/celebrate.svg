@@ -1,54 +1,70 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" role="img" aria-label="">
-  <!-- Две хлопушки выстреливают конфетти и серпантин навстречу друг другу, в центре — сердце. Цвета сайта. -->
+  <!-- Вариант 2: две хлопушки скрещены внизу, как бокалы при тосте; вверх веером летят лучи, конфетти и маленькие сердца. Цвета сайта. -->
   <defs>
-    <linearGradient id="cone" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#F06078"/>
+    <linearGradient id="c1" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#A42D55"/>
+      <stop offset="1" stop-color="#F06078"/>
+    </linearGradient>
+    <linearGradient id="c2" x1="1" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#A42D55"/>
       <stop offset="1" stop-color="#BE3A66"/>
     </linearGradient>
   </defs>
 
-  <!-- серпантин -->
-  <g fill="none" stroke-width="3" stroke-linecap="round">
-    <path d="M78 86 C 70 60, 96 54, 88 34 S 104 12, 112 20" stroke="#F06078"/>
-    <path d="M86 94 C 104 86, 98 64, 120 62" stroke="#BE3A66" opacity=".8"/>
-    <path d="M162 86 C 170 60, 144 54, 152 34 S 136 12, 128 20" stroke="#BE3A66"/>
-    <path d="M154 94 C 136 86, 142 64, 120 62" stroke="#F06078" opacity=".8"/>
+  <!-- лучи вспышки: у каждой хлопушки свой веер -->
+  <g stroke-linecap="round" stroke-width="3">
+    <path d="M78 58 L70 40" stroke="#F06078"/>
+    <path d="M70 64 L54 52" stroke="#BE3A66"/>
+    <path d="M88 56 L92 38" stroke="#BE3A66"/>
+    <path d="M162 58 L170 40" stroke="#F06078"/>
+    <path d="M170 64 L186 52" stroke="#BE3A66"/>
+    <path d="M152 56 L148 38" stroke="#BE3A66"/>
+  </g>
+
+  <!-- серпантин-завитки -->
+  <g fill="none" stroke-width="2.5" stroke-linecap="round">
+    <path d="M92 64 C 100 44, 112 40, 116 28 C 119 18, 108 16, 108 24 C 108 32, 120 32, 124 24" stroke="#BE3A66"/>
+    <path d="M148 64 C 140 50, 132 52, 126 44" stroke="#F06078"/>
+    <path d="M66 76 C 50 76, 40 66, 34 56 C 30 48, 38 44, 40 50" stroke="#F06078"/>
+    <path d="M174 76 C 190 76, 200 66, 206 56 C 210 48, 202 44, 200 50" stroke="#BE3A66"/>
   </g>
 
   <!-- конфетти -->
   <g>
-    <rect x="60" y="40" width="7" height="4" rx="1" fill="#BE3A66" transform="rotate(-30 63 42)"/>
-    <rect x="98" y="22" width="7" height="4" rx="1" fill="#F06078" transform="rotate(25 101 24)"/>
-    <rect x="70" y="18" width="6" height="4" rx="1" fill="#2B1518" opacity=".55" transform="rotate(50 73 20)"/>
-    <rect x="132" y="12" width="7" height="4" rx="1" fill="#BE3A66" transform="rotate(-20 135 14)"/>
-    <rect x="172" y="38" width="7" height="4" rx="1" fill="#F06078" transform="rotate(35 175 40)"/>
-    <rect x="160" y="16" width="6" height="4" rx="1" fill="#2B1518" opacity=".55" transform="rotate(-45 163 18)"/>
-    <rect x="112" y="38" width="6" height="4" rx="1" fill="#A42D55" transform="rotate(15 115 40)"/>
-    <circle cx="84" cy="52" r="3" fill="#F06078"/>
-    <circle cx="150" cy="50" r="3" fill="#BE3A66"/>
-    <circle cx="120" cy="10" r="2.5" fill="#F06078"/>
-    <circle cx="56" cy="62" r="2.5" fill="#BE3A66"/>
-    <circle cx="186" cy="60" r="2.5" fill="#F06078"/>
-    <circle cx="142" cy="30" r="2" fill="#A42D55"/>
-    <circle cx="96" cy="40" r="2" fill="#2B1518" opacity=".5"/>
-    <path d="M48 30 l3 6 l6 1 l-5 4 l1 6 l-5 -3 l-5 3 l1 -6 l-5 -4 l6 -1 z" fill="#F06078" opacity=".85"/>
-    <path d="M190 22 l2.5 5 l5 .8 l-4 3.5 l1 5 l-4.5 -2.5 l-4.5 2.5 l1 -5 l-4 -3.5 l5 -.8 z" fill="#BE3A66" opacity=".85"/>
+    <rect x="80" y="22" width="8" height="4" rx="1" fill="#F06078" transform="rotate(-35 84 24)"/>
+    <rect x="152" y="20" width="8" height="4" rx="1" fill="#BE3A66" transform="rotate(30 156 22)"/>
+    <rect x="108" y="14" width="7" height="4" rx="1" fill="#2B1518" opacity=".5" transform="rotate(20 111 16)"/>
+    <rect x="132" y="10" width="7" height="4" rx="1" fill="#F06078" transform="rotate(-25 135 12)"/>
+    <rect x="40" y="62" width="7" height="4" rx="1" fill="#2B1518" opacity=".5" transform="rotate(40 43 64)"/>
+    <rect x="194" y="64" width="7" height="4" rx="1" fill="#BE3A66" transform="rotate(-40 197 66)"/>
+    <rect x="98" y="34" width="6" height="3.5" rx="1" fill="#A42D55" transform="rotate(60 101 36)"/>
+    <rect x="140" y="36" width="6" height="3.5" rx="1" fill="#F06078" transform="rotate(-55 143 38)"/>
+    <circle cx="66" cy="16" r="3" fill="#BE3A66"/>
+    <circle cx="176" cy="14" r="3" fill="#F06078"/>
+    <circle cx="120" cy="24" r="2.5" fill="#BE3A66"/>
+    <circle cx="30" cy="40" r="2.5" fill="#F06078"/>
+    <circle cx="210" cy="42" r="2.5" fill="#BE3A66"/>
+    <circle cx="86" cy="50" r="2" fill="#2B1518" opacity=".45"/>
+    <circle cx="156" cy="52" r="2" fill="#2B1518" opacity=".45"/>
+    <!-- маленькие сердца -->
+    <path d="M100 8 c-3 -3 -8 0 -5 4 l5 5 l5 -5 c3 -4 -2 -7 -5 -4 z" fill="#BE3A66"/>
+    <path d="M146 0 c-2.5 -2.5 -6.5 0 -4 3.5 l4 4 l4 -4 c2.5 -3.5 -1.5 -6 -4 -3.5 z" fill="#F06078" transform="translate(0 8)"/>
+    <path d="M202 18 c-2 -2 -5.5 0 -3.5 3 l3.5 3.5 l3.5 -3.5 c2 -3 -1.5 -5 -3.5 -3 z" fill="#F06078"/>
+    <path d="M38 18 c-2 -2 -5.5 0 -3.5 3 l3.5 3.5 l3.5 -3.5 c2 -3 -1.5 -5 -3.5 -3 z" fill="#BE3A66"/>
+    <!-- звёздочки -->
+    <path d="M58 92 l2 4 l4.5 .6 l-3.3 3 l.9 4.4 l-4.1 -2.2 l-4.1 2.2 l.9 -4.4 l-3.3 -3 l4.5 -.6 z" fill="#F06078" opacity=".85"/>
+    <path d="M182 92 l2 4 l4.5 .6 l-3.3 3 l.9 4.4 l-4.1 -2.2 l-4.1 2.2 l.9 -4.4 l-3.3 -3 l4.5 -.6 z" fill="#BE3A66" opacity=".85"/>
   </g>
 
-  <!-- сердце в центре -->
-  <path d="M120 82 C 108 72, 100 66, 100 57 C 100 50, 106 46, 111 46 C 115 46, 118 48, 120 51 C 122 48, 125 46, 129 46 C 134 46, 140 50, 140 57 C 140 66, 132 72, 120 82 Z" fill="#BE3A66"/>
-  <path d="M108 54 C 108 51, 110 50, 112 50" fill="none" stroke="#FDECEF" stroke-width="2" stroke-linecap="round"/>
-
-  <!-- левая хлопушка -->
+  <!-- скрещенные хлопушки: основания сходятся внизу, раструбы смотрят в разные стороны -->
   <g>
-    <path d="M26 142 L62 82 L94 106 Z" fill="url(#cone)"/>
-    <path d="M40 120 L72 92 M50 132 L84 100" stroke="#FDECEF" stroke-width="4" opacity=".7"/>
-    <ellipse cx="78" cy="94" rx="20" ry="7" transform="rotate(37 78 94)" fill="#A42D55"/>
+    <path d="M148 146 L70 80 L96 62 Z" fill="url(#c1)"/>
+    <path d="M118 120 L88 72" stroke="#FDECEF" stroke-width="3" opacity=".55"/>
+    <ellipse cx="83" cy="71" rx="16" ry="5" transform="rotate(-35 83 71)" fill="#A42D55"/>
   </g>
-  <!-- правая хлопушка -->
   <g>
-    <path d="M214 142 L178 82 L146 106 Z" fill="url(#cone)"/>
-    <path d="M200 120 L168 92 M190 132 L156 100" stroke="#FDECEF" stroke-width="4" opacity=".7"/>
-    <ellipse cx="162" cy="94" rx="20" ry="7" transform="rotate(-37 162 94)" fill="#A42D55"/>
+    <path d="M92 146 L170 80 L144 62 Z" fill="url(#c2)"/>
+    <path d="M122 120 L152 72" stroke="#FDECEF" stroke-width="3" opacity=".55"/>
+    <ellipse cx="157" cy="71" rx="16" ry="5" transform="rotate(35 157 71)" fill="#A42D55"/>
   </g>
 </svg>
