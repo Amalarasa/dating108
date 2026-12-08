@@ -46,9 +46,9 @@ D108_I18N.register({
     'card.1.p1':        'You are entering Dating 108.',
     'card.1.p2':        'People connect here for many reasons — from casual conversation to building a family.',
     'card.1.p3':        'But in every case, it starts with one thing: forming an honest picture of yourself.',
-    'card.1.p4':        '!! The platform is based on the classic model of complementary masculine and feminine principles and is designed for finding a partner of the opposite sex across five areas of interaction.',
-    'card.1.quote':     '"Be yourself; everyone else is already taken."',
-    'card.1.author':    '— Oscar Wilde',
+    'card.1.p4':        '!! The platform is based on the classic model of complementary masculine and feminine principles and is designed for finding a partner of the opposite sex.',
+    'card.1.quote':     '“He, the Supreme Spirit, divided Himself in two — and so husband and wife came to be. Therefore each person on their own is only a half, like one valve of a shell; and only when united do they regain their wholeness.”',
+    'card.1.author':    '— Brihadaranyaka Upanishad (1.4.3)',
     'card.1.check':     'I understand, let\'s continue',
 
     // Rule 2
