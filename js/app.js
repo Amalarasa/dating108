@@ -475,13 +475,12 @@
     $('#back').onclick = () => go('done');
   }
 
-  // Счётчик «навстречу вам»: сохраняет анкету на сервере и показывает число подходящих людей
+  // Счётчик «навстречу вам»: сохраняет анкету на сервере и сообщает о совпадениях без цифр
   let lastCount = null;
   function matchHtml(n) {
     if (n === 0) return `<p>${th('done.zero')}</p>`;
-    if (n < cfg.minShownMatches) return `<p class="match-num">${th('done.few')}</p>`;
-    const seek = state.gender === 'm' ? 'f' : 'm';
-    return `<p class="match-num">${esc(I.matchText(n, seek))}</p>`;
+    if (n < (cfg.manyMatchesFrom || 6)) return `<p class="match-num">${th('done.few')}</p>`;
+    return `<p class="match-num">${th('done.many')}</p>`;
   }
   function showMatches() {
     const box = $('#match-result');

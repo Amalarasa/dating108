@@ -22,7 +22,8 @@ window.D108_CONFIG = {
   supabaseUrl: 'https://hnsajshfjvusdexeflha.supabase.co',
   supabaseKey: 'sb_publishable_NWM0CYXyW5qYFdKWSjaUjg_xN9pHOKK',
 
-  // Если совпадений меньше этого числа (но больше 0), точное число не показываем —
-  // чтобы на вебинаре нельзя было догадаться, о ком речь.
-  minShownMatches: 3
+  // Счётчик совпадений без цифр (решение владельца 08.12.2026):
+  // 0 — «пока нет, оставьте анкету»; от 1 до (manyMatchesFrom − 1) — «уже идут первые…»;
+  // от manyMatchesFrom — «интересуются многие…». Точное число участнику не показывается.
+  manyMatchesFrom: 6
 };
