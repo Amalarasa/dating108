@@ -94,7 +94,7 @@ D108_I18N.register({
     'consent.what.title':    'Hva vi samler inn',
     'consent.what.1':        'Navn og fødselsdato',
     'consent.what.2':        'Svarene dine i spørreskjemaet',
-    'consent.what.3':        'Bilder til KI-portretter',
+    'consent.what.3':        'Bilder',
     'consent.what.4':        'Telefonnummer for innlogging',
     'consent.what.note':     'Før spørsmål om personlige temaer (tro, familie, intimitet) ber vi om samtykke separat.',
     'consent.why.title':     'Hvorfor',

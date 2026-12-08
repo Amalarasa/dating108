@@ -94,7 +94,7 @@ D108_I18N.register({
     'consent.what.title':    'What we collect',
     'consent.what.1':        'Your name and date of birth',
     'consent.what.2':        'Your questionnaire answers',
-    'consent.what.3':        'Photos for AI portraits',
+    'consent.what.3':        'Photos',
     'consent.what.4':        'Your phone number for signing in',
     'consent.what.note':     'Before questions on personal topics (faith, family, intimacy) we will ask for your consent separately.',
     'consent.why.title':     'Why',
