@@ -15,7 +15,8 @@
   // ---------- Состояние ----------
   const blank = () => ({ step: 'rules', rule: 0, rulesChecked: [],
     consentData: false, consentAge: false, consentAt: '',
-    name: '', nameAccepted: false, gender: '', birth: { d: '', m: '', y: '' }, intent: '', intent2: '', careRole: '' });
+    name: '', nameAccepted: false, gender: '', birth: { d: '', m: '', y: '' }, intent: '', intent2: '', careRole: '',
+    phone: '', phoneMode: '', phoneSentAt: 0, phoneVerifiedAt: '' });
   let state = load();
 
   function load() {
@@ -458,7 +459,10 @@
         <button class="btn btn-primary" id="confirm">${t('done.confirm')}</button>
         <button class="btn btn-ghost" id="edit">${t('done.edit')}</button>
       </div>`;
-    $('#confirm').onclick = () => { state.confirmedAt = new Date().toISOString(); go('next'); };
+    $('#confirm').onclick = () => {
+      state.confirmedAt = new Date().toISOString();
+      go(state.phoneVerifiedAt || !D108_BACKEND.enabled() ? 'next' : 'phone');
+    };
     $('#edit').onclick = () => go('name');
     showMatches();
   }
@@ -468,11 +472,105 @@
     app.innerHTML = `
       <img src="assets/logo-256.png" alt="" class="done-logo">
       <h1 class="screen-title center">${th('next.title')}</h1>
+      ${state.phoneMode === 'login' ? `<p class="center notice">${th('phone.existing')}</p>` : ''}
       <p class="center">${th('next.text')}</p>
       <div class="actions">
         <button class="btn btn-ghost" id="back">${t('next.back')}</button>
       </div>`;
     $('#back').onclick = () => go('done');
+  }
+
+  // ---------- Подтверждение телефона по SMS ----------
+  const RESEND_SECONDS = 60;
+  let phoneTimer = null, phoneBusy = false, phoneErr = '';
+  const normPhone = v => { const d = String(v || '').replace(/[^\d+]/g, ''); return d.startsWith('00') ? '+' + d.slice(2) : d; };
+  const phoneOk = v => /^\+[1-9]\d{6,14}$/.test(normPhone(v));
+
+  function renderPhone(app) {
+    clearInterval(phoneTimer);
+    const sent = !!state.phoneSentAt && !!state.phoneMode;
+    app.innerHTML = `
+      <h1 class="screen-title">${th('phone.title')}</h1>
+      <article class="card">${para('phone.p1')}${para('phone.p2')}</article>
+      ${sent ? `
+      <div class="card">
+        <p>${esc(t('phone.code.sent', { phone: state.phone }))}</p>
+        <label class="field-label" for="code-input">${t('phone.code.field')}</label>
+        <input class="input code-input" id="code-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*">
+        <p class="error" id="phone-error" role="alert">${phoneErr ? esc(t('phone.err.' + phoneErr)) : ''}</p>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" id="verify">${t('phone.code.check')}</button>
+        <button class="btn btn-ghost" id="resend"></button>
+        <button class="btn btn-ghost" id="change">${t('phone.code.change')}</button>
+      </div>` : `
+      <div class="card">
+        <label class="field-label" for="phone-input">${t('phone.field')}</label>
+        <input class="input" id="phone-input" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" value="${esc(state.phone || '+47 ')}">
+        <p class="error" id="phone-error" role="alert">${phoneErr ? esc(t('phone.err.' + phoneErr)) : ''}</p>
+        <p class="field-hint">${th('phone.field.hint')}</p>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" id="send">${t('phone.send')}</button>
+        <button class="btn btn-ghost" id="back">${t('nav.back')}</button>
+      </div>`}`;
+
+    const setErr = key => { phoneErr = key || ''; const e = $('#phone-error'); if (e) e.textContent = key ? t('phone.err.' + key) : ''; };
+
+    if (!sent) {
+      const input = $('#phone-input');
+      const upd = () => { $('#send').disabled = phoneBusy || !phoneOk(input.value); };
+      input.oninput = () => { state.phone = input.value; save(); setErr(''); upd(); };
+      $('#send').onclick = async () => {
+        if (!phoneOk(input.value)) { setErr('format'); return; }
+        state.phone = normPhone(input.value);
+        phoneBusy = true; upd(); $('#send').textContent = t('phone.sending');
+        try {
+          const mode = await D108_BACKEND.sendPhoneCode(state.phone);
+          phoneBusy = false; phoneErr = '';
+          if (mode === 'done') { state.phoneVerifiedAt = new Date().toISOString(); go('next'); return; }
+          state.phoneMode = mode; state.phoneSentAt = Date.now(); save(); renderPhone(app);
+        } catch (e) {
+          phoneBusy = false; setErr(D108_BACKEND.phoneError(e)); $('#send').textContent = t('phone.send'); upd();
+        }
+      };
+      $('#back').onclick = () => { phoneErr = ''; go('done'); };
+      upd();
+      return;
+    }
+
+    const code = $('#code-input');
+    const resend = $('#resend');
+    const tick = () => {
+      const left = Math.ceil((state.phoneSentAt + RESEND_SECONDS * 1000 - Date.now()) / 1000);
+      resend.disabled = left > 0 || phoneBusy;
+      resend.textContent = left > 0 ? t('phone.code.wait', { s: left }) : t('phone.code.resend');
+      if (left <= 0) clearInterval(phoneTimer);
+    };
+    phoneTimer = setInterval(tick, 1000); tick();
+    const upd = () => { $('#verify').disabled = phoneBusy || !/^\d{6}$/.test(code.value); };
+    code.oninput = () => { code.value = code.value.replace(/\D/g, '').slice(0, 6); setErr(''); upd(); };
+    $('#verify').onclick = async () => {
+      phoneBusy = true; upd();
+      try {
+        await D108_BACKEND.verifyPhoneCode(state.phone, code.value, state.phoneMode, state, I.current);
+        phoneBusy = false; phoneErr = '';
+        state.phoneVerifiedAt = new Date().toISOString(); clearInterval(phoneTimer); go('next');
+      } catch (e) {
+        phoneBusy = false; setErr(D108_BACKEND.phoneError(e) === 'send' ? 'code' : D108_BACKEND.phoneError(e)); upd();
+      }
+    };
+    resend.onclick = async () => {
+      phoneBusy = true; tick();
+      try {
+        state.phoneMode = await D108_BACKEND.sendPhoneCode(state.phone);
+        state.phoneSentAt = Date.now(); save(); setErr('');
+      } catch (e) { setErr(D108_BACKEND.phoneError(e)); }
+      phoneBusy = false; tick();
+    };
+    $('#change').onclick = () => { clearInterval(phoneTimer); state.phoneSentAt = 0; state.phoneMode = ''; phoneErr = ''; save(); renderPhone(app); };
+    upd();
+    setTimeout(() => code.focus(), 50);
   }
 
   // Счётчик «навстречу вам»: сохраняет анкету на сервере и сообщает о совпадениях без цифр
@@ -502,17 +600,19 @@
     if (state.rule > RULES_COUNT - 1) state.rule = RULES_COUNT - 1;
     const allRules = state.rulesChecked.filter(Boolean).length === RULES_COUNT;
     if (state.step !== 'rules' && !allRules) { state.step = 'rules'; }
-    if (['name', 'birth', 'intent', 'done', 'next'].includes(state.step) && !(state.consentData && state.consentAge && state.consentAt)) state.step = 'consent';
-    if (['birth', 'intent', 'done', 'next'].includes(state.step) && (nameError(state.name) || !state.nameAccepted)) state.step = 'name';
-    if (['intent', 'done', 'next'].includes(state.step) && !birthOk()) state.step = 'birth';
+    if (['name', 'birth', 'intent', 'done', 'phone', 'next'].includes(state.step) && !(state.consentData && state.consentAge && state.consentAt)) state.step = 'consent';
+    if (['birth', 'intent', 'done', 'phone', 'next'].includes(state.step) && (nameError(state.name) || !state.nameAccepted)) state.step = 'name';
+    if (['intent', 'done', 'phone', 'next'].includes(state.step) && !birthOk()) state.step = 'birth';
     if (state.intent && !INTENTS.includes(state.intent)) state.intent = ''; // старые варианты сброшены
     if (state.intent2 && (!INTENTS.includes(state.intent2) || state.intent2 === state.intent || !state.intent)) state.intent2 = '';
-    if (['done', 'next'].includes(state.step) && !intentOk()) state.step = 'intent';
-    if (state.step === 'next' && !state.confirmedAt) state.step = 'done';
+    if (['done', 'phone', 'next'].includes(state.step) && !intentOk()) state.step = 'intent';
+    if (['phone', 'next'].includes(state.step) && !state.confirmedAt) state.step = 'done';
+    if (state.step === 'next' && !state.phoneVerifiedAt && D108_BACKEND.enabled()) state.step = 'phone';
+    if (state.step !== 'phone') clearInterval(phoneTimer);
 
     renderChrome();
     const app = $('#app');
-    ({ rules: renderRules, consent: renderConsent, name: renderName, birth: renderBirth, intent: renderIntent, done: renderDone, next: renderNext }[state.step] || renderRules)(app);
+    ({ rules: renderRules, consent: renderConsent, name: renderName, birth: renderBirth, intent: renderIntent, done: renderDone, phone: renderPhone, next: renderNext }[state.step] || renderRules)(app);
   }
 
   I.load(() => { I.set(I.detect()); render(); });

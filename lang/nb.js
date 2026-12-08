@@ -215,6 +215,27 @@ D108_I18N.register({
     // Neste del (foreløpig plassholder)
     'next.title':    'Grunnleggende del av spørreskjemaet',
     'next.text':     'Den grunnleggende delen av spørreskjemaet åpner snart. Vi har lagret svarene dine.',
-    'next.back':     'Tilbake til oppsummeringen'
+    'next.back':     'Tilbake til oppsummeringen',
+
+    // Подтверждение телефона по SMS
+    'phone.title': "Bekreft telefonnummeret ditt",
+    'phone.p1': "Nummeret knytter profilen til deg: ett nummer, én profil. Med det kan du fortsette fra hvilken som helst enhet.",
+    'phone.p2': "Vi sender deg en SMS med en kode. Andre deltakere ser ikke nummeret ditt.",
+    'phone.field': "Telefonnummer",
+    'phone.field.hint': "Med landskode, for eksempel +47 912 34 567",
+    'phone.send': "Få kode",
+    'phone.sending': "Sender…",
+    'phone.code.sent': "Vi har sendt en SMS med kode til {phone}.",
+    'phone.code.field': "Kode fra SMS-en (6 sifre)",
+    'phone.code.check': "Bekreft",
+    'phone.code.wait': "Du kan be om en ny kode om {s} s",
+    'phone.code.resend': "Send koden på nytt",
+    'phone.code.change': "Endre nummer",
+    'phone.err.format': "Sjekk nummeret: det må begynne med + og landskoden.",
+    'phone.err.code': "Koden er feil eller utløpt. Sjekk den og prøv igjen.",
+    'phone.err.limit': "For mange forsøk. Vent litt og prøv igjen.",
+    'phone.err.send': "Vi klarte ikke å sende SMS-en. Sjekk nummeret og prøv igjen.",
+    'phone.err.network': "Ingen forbindelse med serveren. Sjekk internett og prøv igjen.",
+    'phone.existing': "Dette nummeret er bekreftet tidligere — svarene dine er lagret i profilen din.",
   }
 });

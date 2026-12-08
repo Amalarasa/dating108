@@ -215,6 +215,27 @@ D108_I18N.register({
     // Next stage (placeholder for now)
     'next.title':    'Basic part of the questionnaire',
     'next.text':     'The basic part of the questionnaire will open soon. We have saved your answers.',
-    'next.back':     'Back to summary'
+    'next.back':     'Back to summary',
+
+    // Подтверждение телефона по SMS
+    'phone.title': "Confirm your phone number",
+    'phone.p1': "Your number ties the profile to you: one number, one profile. With it you can continue from any device.",
+    'phone.p2': "We will send you an SMS with a code. Other participants cannot see your number.",
+    'phone.field': "Phone number",
+    'phone.field.hint': "With the country code, for example +47 912 34 567",
+    'phone.send': "Get code",
+    'phone.sending': "Sending…",
+    'phone.code.sent': "We have sent an SMS with a code to {phone}.",
+    'phone.code.field': "Code from the SMS (6 digits)",
+    'phone.code.check': "Confirm",
+    'phone.code.wait': "You can request a new code in {s} s",
+    'phone.code.resend': "Send the code again",
+    'phone.code.change': "Change number",
+    'phone.err.format': "Please check the number: it must start with + and the country code.",
+    'phone.err.code': "The code is wrong or has expired. Please check it and try again.",
+    'phone.err.limit': "Too many attempts. Please wait a little and try again.",
+    'phone.err.send': "We could not send the SMS. Please check the number and try again.",
+    'phone.err.network': "No connection to the server. Please check your internet and try again.",
+    'phone.existing': "This number was confirmed before — your answers have been saved to your profile.",
   }
 });

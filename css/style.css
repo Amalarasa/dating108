@@ -254,3 +254,7 @@ body {
 
 /* CAPTCHA Turnstile: появляется внизу экрана, только если нужна проверка */
 #d108-captcha { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 50; }
+
+/* Подтверждение телефона */
+.code-input { font-size: 24px; letter-spacing: .3em; text-align: center; font-variant-numeric: tabular-nums; }
+.notice { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }

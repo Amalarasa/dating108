@@ -62,31 +62,41 @@ window.D108_BACKEND = (function () {
     return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
   }
 
+  /** Текущий сеанс; если его нет — анонимный вход (с CAPTCHA). */
+  async function ensureSession(sb) {
+    let { data: { session } } = await sb.auth.getSession();
+    if (!session) {
+      const captcha = await captchaToken();
+      const { data, error } = await sb.auth.signInAnonymously(captcha ? { options: { captchaToken: captcha } } : undefined);
+      if (error) throw error;
+      session = data.session;
+    }
+    return session;
+  }
+
+  /** Строка таблицы profiles: только то, что нужно для подбора. */
+  function profileRow(id, state, lang) {
+    return {
+      id,
+      gender: state.gender,
+      birth_year: Number(state.birth.y),
+      intent: state.intent,
+      intent2: state.intent2 || null,
+      care_role: (state.intent === 'care' || state.intent2 === 'care') ? state.careRole : null,
+      lang,
+      consent_at: state.consentAt,
+      completed: true
+    };
+  }
+
   /** Сохраняет анкету (только то, что нужно для подбора) и возвращает число совпадений или null. */
   async function saveAndCount(state, lang) {
     if (!enabled()) return null;
     try {
       return await withTimeout((async () => {
         const sb = await client();
-        let { data: { session } } = await sb.auth.getSession();
-        if (!session) {
-          const captcha = await captchaToken();
-          const { data, error } = await sb.auth.signInAnonymously(captcha ? { options: { captchaToken: captcha } } : undefined);
-          if (error) throw error;
-          session = data.session;
-        }
-        const profile = {
-          id: session.user.id,
-          gender: state.gender,
-          birth_year: Number(state.birth.y),
-          intent: state.intent,
-          intent2: state.intent2 || null,
-          care_role: (state.intent === 'care' || state.intent2 === 'care') ? state.careRole : null,
-          lang,
-          consent_at: state.consentAt,
-          completed: true
-        };
-        const up = await sb.from('profiles').upsert(profile);
+        const session = await ensureSession(sb);
+        const up = await sb.from('profiles').upsert(profileRow(session.user.id, state, lang));
         if (up.error) throw up.error;
         const { data, error } = await sb.rpc('count_matches');
         if (error) throw error;
@@ -98,5 +108,56 @@ window.D108_BACKEND = (function () {
     }
   }
 
-  return { enabled, saveAndCount };
+  // ---------- Подтверждение телефона по SMS (Twilio Verify через Supabase) ----------
+  const digits = p => String(p || '').replace(/\D/g, '');
+
+  /** Код ошибки для экрана: 'limit' | 'code' | 'send' | 'network' */
+  function phoneError(e) {
+    const code = (e && (e.code || e.error_code)) || '';
+    const msg = (e && e.message) || '';
+    const status = e && e.status;
+    if (status === 429 || /rate|too many|frequency|seconds/i.test(code + ' ' + msg)) return 'limit';
+    if (/otp|token|expired|invalid.*code/i.test(code + ' ' + msg)) return 'code';
+    if (/fetch|network|timeout/i.test(msg)) return 'network';
+    return 'send';
+  }
+
+  /**
+   * Отправляет SMS с кодом. Возвращает режим:
+   *  'link'  — номер новый: он будет привязан к текущей анкете;
+   *  'login' — номер уже есть в базе: код откроет существующую анкету (вторая не создаётся);
+   *  'done'  — этот номер уже подтверждён в текущем сеансе.
+   */
+  async function sendPhoneCode(phone) {
+    const sb = await client();
+    const session = await ensureSession(sb);
+    const u = session.user;
+    if (u.phone && digits(u.phone) === digits(phone) && u.phone_confirmed_at) return 'done';
+    const r = await sb.auth.updateUser({ phone });
+    if (!r.error) return 'link';
+    const taken = r.error.code === 'phone_exists' || /already (been )?registered|already exists/i.test(r.error.message || '');
+    if (!taken) throw r.error;
+    const captcha = await captchaToken();
+    const r2 = await sb.auth.signInWithOtp({ phone, options: { shouldCreateUser: false, captchaToken: captcha } });
+    if (r2.error) throw r2.error;
+    return 'login';
+  }
+
+  /** Проверяет код и сохраняет ответы в подтверждённую анкету. */
+  async function verifyPhoneCode(phone, code, mode, state, lang) {
+    const sb = await client();
+    if (mode === 'login') {
+      // анонимная копия анкеты на этом устройстве больше не нужна — ответы перейдут в анкету с этим номером
+      const { data } = await sb.auth.getUser();
+      if (data && data.user) await sb.from('profiles').delete().eq('id', data.user.id);
+    }
+    const r = await sb.auth.verifyOtp({ phone, token: code, type: mode === 'login' ? 'sms' : 'phone_change' });
+    if (r.error) throw r.error;
+    const user = (r.data && r.data.user) || (await sb.auth.getUser()).data.user;
+    const up = await sb.from('profiles').upsert(profileRow(user.id, state, lang));
+    if (up.error) throw up.error;
+    return user.id;
+  }
+
+  return { enabled, saveAndCount, sendPhoneCode, verifyPhoneCode, phoneError };
 })();
