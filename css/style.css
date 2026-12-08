@@ -214,7 +214,13 @@ body {
 .match-loading { color: var(--ink-soft); font-size: 15px; }
 
 /* Меню: тёмная полупрозрачная плашка слева, открывается кликом по логотипу */
-.topbar { position: relative; z-index: 30; }
+/* Шапка закреплена вверху при прокрутке; фон растянут на всю ширину экрана */
+.topbar {
+  position: -webkit-sticky; position: sticky; top: 0; z-index: 30;
+  background: var(--bg);
+  box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax -1px);
+}
+.topbar.scrolled { box-shadow: 0 0 0 100vmax var(--bg), 0 1px 0 100vmax var(--line); }
 .menu-overlay { position: fixed; inset: var(--menu-top, 0) 0 0 0; z-index: 20; background: rgba(43, 21, 24, .15); }
 .menu {
   position: fixed; z-index: 25; left: 0; top: var(--menu-top, 0); bottom: 0;

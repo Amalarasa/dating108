@@ -118,6 +118,11 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && menuOpen) setMenu(false); });
   }
 
+  // Тонкая линия под закреплённой шапкой, когда страница прокручена
+  const topbar = document.querySelector('.topbar');
+  const onScroll = () => topbar.classList.toggle('scrolled', window.scrollY > 4);
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
   // ---------- Шапка, прогресс, подвал ----------
   function renderChrome() {
     document.title = t('app.title');
