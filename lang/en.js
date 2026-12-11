@@ -21,7 +21,7 @@ D108_I18N.register({
     // Меню (клик по логотипу)
     'menu.label':       'Menu',
     'menu.refresh':     'Refresh',
-    'menu.login': "Log in with your phone number",
+    'menu.login': "Log in",
     'menu.share':       'Share',
     'share.title':      'Dating 108',
     'share.text':       'Join me on Dating 108 — a dating service:',
