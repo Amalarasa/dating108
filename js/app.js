@@ -61,9 +61,11 @@
     refresh: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>',
     share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
     chevron: '<svg viewBox="0 0 24 24" aria-hidden="true" class="chev"><path d="M9 6l6 6-6 6"/></svg>',
-    phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>'
+    phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>',
+    settings: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+    check: '<svg viewBox="0 0 24 24" aria-hidden="true" class="tick"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
   };
-  let menuOpen = false, shareOpen = false;
+  let menuOpen = false, shareOpen = false, settingsOpen = false;
   const shareUrl = () => location.origin + '/';
   function shareTargets() {
     const url = shareUrl(), text = t('share.text'), both = text + ' ' + url;
@@ -92,7 +94,14 @@
           ? `<a class="share-item" data-share="${x.id}" href="${esc(x.href)}" target="_blank" rel="noopener">${esc(x.label)}</a>`
           : `<button class="share-item" data-share="${x.id}">${esc(x.label)}</button>`).join('')}
         <p class="share-note" id="share-note" aria-live="polite"></p>
+      </div>
+      <button class="menu-item ${settingsOpen ? 'open' : ''}" data-act="settings" aria-expanded="${settingsOpen}">${ICON.settings}<span>${esc(t('menu.settings'))}</span>${ICON.chevron}</button>
+      <div class="share-list settings-list" ${settingsOpen ? '' : 'hidden'}>
+        <p class="sub-title">${esc(t('lang.label'))}</p>
+        ${I.available().map(p => `<button class="share-item lang-item ${p.code === I.current ? 'active' : ''}" data-lang="${p.code}" aria-pressed="${p.code === I.current}"><span>${esc(p.name)}</span>${p.code === I.current ? ICON.check : ''}</button>`).join('')}
       </div>`;
+    m.querySelector('[data-act="settings"]').onclick = () => { settingsOpen = !settingsOpen; renderMenu(); };
+    m.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { I.set(b.dataset.lang); render(); });
     m.querySelector('[data-act="refresh"]').onclick = () => location.reload();
     const loginBtn = m.querySelector('[data-act="login"]');
     if (loginBtn) loginBtn.onclick = () => {
@@ -115,7 +124,7 @@
   }
   function setMenu(open) {
     menuOpen = open;
-    if (!open) shareOpen = false;
+    if (!open) { shareOpen = false; settingsOpen = false; }
     const top = Math.max(0, document.querySelector('.sticky-top').getBoundingClientRect().bottom);
     document.documentElement.style.setProperty('--menu-top', top + 'px');
     renderMenu();
@@ -145,10 +154,11 @@
 
     const sw = $('#lang-switch');
     sw.setAttribute('aria-label', t('lang.label'));
-    sw.innerHTML = I.available().map(p =>
-      `<button class="lang-btn ${p.code === I.current ? 'active' : ''}" data-lang="${p.code}" title="${esc(p.name)}">${esc(p.short || p.code.toUpperCase())}</button>`
-    ).join('');
-    sw.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { I.set(b.dataset.lang); render(); });
+    // В шапке — только текущий язык; выбор языка — в меню «Настройки»
+    const cur = I.available().find(p => p.code === I.current);
+    sw.innerHTML = cur ? `<button class="lang-btn active" title="${esc(cur.name)}">${esc(cur.short || cur.code.toUpperCase())}</button>` : '';
+    const lb = sw.querySelector('.lang-btn');
+    if (lb) lb.onclick = () => { settingsOpen = true; setMenu(true); };
     if (menuOpen) renderMenu(); // подписи меню — на выбранном языке
 
     const idx = STEPS.indexOf(state.step);

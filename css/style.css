@@ -252,6 +252,10 @@ body {
   text-align: left; text-decoration: none; cursor: pointer;
 }
 .share-item:hover, .share-item:focus-visible { background: rgba(255, 255, 255, .1); outline: none; }
+.sub-title { margin: 4px 12px 2px; font-size: 13px; text-transform: uppercase; letter-spacing: .6px; color: rgba(255, 255, 255, .6); }
+.lang-item { display: flex; align-items: center; justify-content: space-between; }
+.lang-item.active { color: #fff; font-weight: 600; }
+.lang-item .tick { width: 18px; height: 18px; fill: none; stroke: #F7B6C6; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .share-note { margin: 4px 12px 0; font-size: 14px; color: #F7B6C6; min-height: 1em; }
 @media (prefers-reduced-motion: reduce) { .menu, .menu-item .chev { transition: none; } }
 

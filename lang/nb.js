@@ -23,6 +23,7 @@ D108_I18N.register({
     'menu.refresh':     'Oppdater',
     'menu.login': "Logg inn",
     'menu.share':       'Del',
+    'menu.settings':    'Innstillinger',
     'share.title':      'Dating 108',
     'share.text':       'Bli med på Dating 108 — en datingtjeneste:',
     'share.native':     'Andre apper…',

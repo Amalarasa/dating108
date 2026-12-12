@@ -30,6 +30,7 @@ D108_I18N.register({
     'menu.refresh':     'Обновить',
     'menu.login': "Войти",
     'menu.share':       'Поделиться',
+    'menu.settings':    'Настройки',
     'share.title':      'Dating 108',
     'share.text':       'Приглашаю тебя в Dating 108 — сервис знакомств:',
     'share.native':     'Другие приложения…',

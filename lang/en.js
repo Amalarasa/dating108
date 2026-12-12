@@ -23,6 +23,7 @@ D108_I18N.register({
     'menu.refresh':     'Refresh',
     'menu.login': "Log in",
     'menu.share':       'Share',
+    'menu.settings':    'Settings',
     'share.title':      'Dating 108',
     'share.text':       'Join me on Dating 108 — a dating service:',
     'share.native':     'Other apps…',
